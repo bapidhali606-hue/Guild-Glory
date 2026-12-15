@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Glory Bots — Guild Glory Store</title>
+<meta name="theme-color" content="#07040f" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --bg: #090611;
+    --bg2: #130b24;
+    --card: rgba(25, 18, 42, 0.78);
+    --card-solid: #19122a;
+    --text: #f6f0ff;
+    --muted: #a99bc4;
+    --orange: #ff7a2f;
+    --orange-dark: #e04812;
+    --gold: #ffb800;
+    --border: rgba(255, 138, 76, 0.22);
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  body.light {
+    --bg: #fff4eb;
+    --bg2: #ffe6d5;
+    --card: rgba(255, 255, 255, 0.9);
+    --card-solid: #ffffff;
+    --text: #2d231e;
+    --muted: #8c7a6b;
+    --border: #f0dfd1;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 80px;
+    background:
+      radial-gradient(900px 500px at 15% 0%, rgba(255, 107, 43, 0.22), transparent 60%),
+      radial-gradient(700px 500px at 90% 15%, rgba(108, 92, 231, 0.25), transparent 60%),
+      radial-gradient(600px 400px at 50% 100%, rgba(255, 184, 0, 0.15), transparent 60%),
+      linear-gradient(160deg, var(--bg2), var(--bg));
+    background-attachment: fixed;
+  }
+
+  /* TOP NAV */
+  .topbar {
+    position: sticky; top:0; z-index:100;
+    background: rgba(12, 8, 22, 0.82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 10px 16px; gap: 10px;
+  }
+  body.light .topbar { background: rgba(255, 244, 235, 0.92); }
+  .brand {
+    font-weight: 900; font-size: 15px; line-height:1.05;
+    color: var(--orange);
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 14px rgba(255, 122, 47, 0.55);
+  }
+  body.light .brand { color: var(--orange-dark); text-shadow:none; }
+  .brand span { display:block; }
+  .nav-links { display:flex; gap:10px; align-items:center; overflow-x:auto; }
+  .nav-btn {
+    background:none; border:none; font-size:13px; font-weight:700;
+    color:var(--muted); cursor:pointer; padding:6px 10px; border-radius:8px;
+    white-space:nowrap; transition:0.2s;
+  }
+  .nav-btn.active {
+    color:#fff;
+    background:linear-gradient(135deg, rgba(255,122,47,0.35), rgba(224,72,18,0.45));
+    box-shadow: 0 0 14px rgba(255,122,47,0.3);
+  }
+  body.light .nav-btn.active { color:var(--orange-dark); background:#ffe3d1; box-shadow:none; }
+
+  .online-pill {
+    border:1.5px solid rgba(255, 138, 76, 0.5);
+    background: rgba(255, 122, 47, 0.12);
+    border-radius:20px; padding:4px 10px; font-size:10px; font-weight:800;
+    text-align:center; line-height:1.2; white-space:nowrap;
+  }
+  .online-pill small { display:block; font-size:11px; color:var(--orange); }
+
+  .top-actions { display:flex; align-items:center; gap:8px; }
+  .theme-btn, .login-btn {
+    border:none; border-radius:8px; padding:7px 11px; font-weight:800;
+    font-size:12px; cursor:pointer; transition:0.2s;
+  }
+  .theme-btn {
+    background: rgba(255,255,255,0.08); color:var(--text);
+    border:1px solid var(--border);
+  }
+  .login-btn {
+    background: linear-gradient(135deg, #ff7b2e, #e04812);
+    color:#fff;
+    box-shadow: 0 4px 14px rgba(224,72,18,0.35);
+  }
+
+  /* CONTAINER */
+  .container { max-width: 980px; margin: 0 auto; padding: 18px 14px; }
+
+  /* PANELS (Only 3) */
+  .panel { display:none; animation: fadeIn 0.25s ease; }
+  .panel.active { display:block; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* HERO */
+  .hero { text-align:center; padding: 18px 8px 20px; }
+  .hero h1 {
+    font-size: 36px; font-weight: 900; line-height:1.08;
+    letter-spacing: 0.5px;
+    color:#fff;
+    text-shadow: 0 0 28px rgba(255, 122, 47, 0.45);
+  }
+  body.light .hero h1 { color:#261c17; text-shadow:none; }
+  .hero h1 .orange {
+    background: linear-gradient(90deg, #ffb800, #ff6b2b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p { color:var(--muted); font-size:13px; margin: 10px 0 16px; }
+  .hero-btns { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .btn-orange {
+    background: linear-gradient(135deg,#ff7b2e,#e04812);
+    color:#fff; border:none; border-radius:10px; padding:11px 22px;
+    font-weight:900; font-size:13px; cursor:pointer;
+    box-shadow: 0 6px 20px rgba(224,72,18,0.45);
+  }
+  .btn-soft {
+    background:rgba(255,255,255,0.08); color:var(--text);
+    border:1px solid var(--border); border-radius:10px;
+    padding:11px 18px; font-weight:800; font-size:13px; cursor:pointer;
+  }
+  body.light .btn-soft { background:#ffe4d3; color:#b84213; border:none; }
+
+  /* COUNTDOWN */
+  .countdown-card {
+    background: var(--card);
+    border:1px solid var(--border); border-radius:16px;
+    padding:16px; max-width:430px; margin: 20px auto; text-align:center;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .countdown-title { font-size:12px; font-weight:800; margin-bottom:12px; color:var(--orange); }
+  .timer-row { display:flex; justify-content:center; gap:10px; margin-bottom:12px; }
+  .timer-box {
+    background: rgba(255,255,255,0.05); border:1px solid var(--border);
+    border-radius:10px; padding:8px 14px; min-width:68px;
+  }
+  body.light .timer-box { background:#fff7f1; }
+  .timer-num { font-size:20px; font-weight:900; color:var(--orange); }
+  .timer-label { font-size:10px; color:var(--muted); font-weight:700; }
+  .progress-bar { height:6px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden; }
+  .progress-fill { height:100%; width:65%; background:linear-gradient(90deg,#ffb800,#ff6b2b); }
+
+  /* STATS */
+  .stats-row {
+    display:flex; justify-content:center; gap:14px; margin: 18px 0 26px; flex-wrap:wrap;
+  }
+  .stat-pill {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:12px 22px; text-align:center; min-width:105px;
+    backdrop-filter: blur(10px);
+  }
+  .stat-pill strong { display:block; font-size:21px; color:var(--gold); }
+  .stat-pill span { font-size:10px; color:var(--muted); font-weight:800; letter-spacing:0.5px; }
+
+  /* SECTION TITLE */
+  .sec-title {
+    text-align:center; font-size:19px; font-weight:900; letter-spacing:1.2px;
+    margin: 28px 0 18px; position:relative;
+    color:#fff;
+  }
+  body.light .sec-title { color:#261c17; }
+  .sec-title::after {
+    content:''; display:block; width:46px; height:3px;
+    background:linear-gradient(90deg,#ffb800,#ff6b2b);
+    border-radius:4px; margin: 8px auto 0;
+    box-shadow: 0 0 12px rgba(255,107,43,0.6);
+  }
+
+  /* PLANS GRID */
+  .plans-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:16px;
+  }
+  .plan-card {
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:18px; position:relative; display:flex; flex-direction:column;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .plan-card:hover { transform: translateY(-4px); border-color: var(--orange); }
+  .plan-card.popular {
+    border:2px solid var(--orange);
+    box-shadow: 0 0 28px rgba(255, 122, 47, 0.28);
+  }
+  .pop-tag {
+    position:absolute; top:12px; right:-28px; background:linear-gradient(135deg,#ffb800,#ff6b2b);
+    color:#1a0f00; font-size:9px; font-weight:900; padding:3px 28px;
+    transform: rotate(35deg);
+  }
+  .plan-name { font-size:12px; font-weight:900; color:var(--muted); letter-spacing:0.7px; }
+  .plan-price { font-size:28px; font-weight:900; margin: 6px 0 12px; color:var(--gold); }
+  .plan-features { list-style:none; font-size:12px; color:var(--text); opacity:0.88; line-height:1.9; margin-bottom:14px; flex:1; }
+  .meter-bar { height:5px; background:rgba(255,255,255,0.12); border-radius:6px; overflow:hidden; margin-bottom:4px; }
+  .meter-fill { height:100%; width:85%; background:linear-gradient(90deg,#ffb800,#ff6b2b); }
+  .meter-text { font-size:10px; color:var(--muted); display:flex; justify-content:space-between; margin-bottom:14px; }
+  .card-btns { display:flex; gap:8px; }
+  .btn-buy {
+    flex:1; background:rgba(255,255,255,0.07); color:var(--text);
+    border:1px solid var(--border); border-radius:8px; padding:9px 8px;
+    font-size:11px; font-weight:900; cursor:pointer;
+  }
+  .btn-buy {
+    flex:1; background:linear-gradient(135deg,#ff7b2e,#e04812); color:#fff;
+    border:none; border-radius:8px; padding:9px 8px; font-size:11px;
+    font-weight:900; cursor:pointer;
+    box-shadow: 0 4px 14px rgba(224,72,18,0.4);
+  }
+
+  /* COMPARE TABLE */
+  .table-wrap {
+    overflow-x:auto; background:var(--card); border-radius:14px;
+    border:1px solid var(--border); backdrop-filter: blur(12px);
+  }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { padding:12px; text-align:left; border-bottom:1px solid var(--border); }
+  th { font-size:10px; text-transform:uppercase; color:var(--orange); background:rgba(255,122,47,0.08); }
+  tr:last-child td { border-bottom:none; }
+
+  /* GUILD LADDER */
+  .ladder-row { display:flex; gap:8px; overflow-x:auto; margin-bottom:16px; padding-bottom:4px; }
+  .lvl-box {
+    flex:1; min-width:68px; background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:10px 6px; text-align:center; cursor:pointer;
+    font-weight:900; font-size:13px; backdrop-filter: blur(8px);
+  }
+  .lvl-box span { display:block; font-size:9px; color:var(--muted); margin-top:2px; }
+  .lvl-box.active {
+    background:linear-gradient(135deg,#ffb800,#ff6b2b); color:#1a0f00; border-color:transparent;
+    box-shadow: 0 0 18px rgba(255,122,47,0.4);
+  }
+  .lvl-box.active span { color:#4a2600; }
+  .guild-banner {
+    background:var(--card); border:1.5px solid var(--orange); border-radius:16px;
+    padding:20px; display:flex; align-items:center; justify-content:space-between;
+    gap:14px; flex-wrap:wrap; backdrop-filter: blur(12px);
+    box-shadow: 0 0 26px rgba(255,122,47,0.18);
+  }
+  .guild-banner h3 { font-size:19px; font-weight:900; }
+  .guild-banner p { font-size:12px; color:var(--muted); margin-top:4px; }
+  .guild-price-box { text-align:right; }
+  .guild-price { font-size:26px; font-weight:900; color:var(--gold); }
+
+  /* STEPS & FEATURES */
+  .steps-grid, .features-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px;
+  }
+  .info-card {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:16px; font-size:12px; color:var(--muted); line-height:1.55;
+    backdrop-filter: blur(10px);
+  }
+  .info-card strong { color:var(--text); }
+  .step-num {
+    width:28px; height:28px; border-radius:50%;
+    background:linear-gradient(135deg,#ffb800,#ff6b2b);
+    color:#1a0f00; font-weight:900; font-size:12px; display:flex;
+    align-items:center; justify-content:center; margin-bottom:10px;
+  }
+
+  /* FAQ */
+  .faq-item {
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    margin-bottom:10px; padding:14px; backdrop-filter: blur(10px);
+  }
+  .faq-item summary { font-weight:800; font-size:13px; cursor:pointer; color:var(--text); }
+  .faq-item p { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.55; }
+
+  /* MODALS */
+  .modal-bg {
+    position:fixed; inset:0; background:rgba(4,2,10,0.78);
+    backdrop-filter: blur(7px);
+    display:none; align-items:center; justify-content:center; z-index:200; padding:16px;
+    overflow-y:auto;
+  }
+  .modal-bg.show { display:flex; }
+  .modal {
+    background:var(--card-solid); color:var(--text); border-radius:18px;
+    max-width:420px; width:100%; padding:22px; text-align:center;
+    border:1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-size:18px; margin-bottom:6px; }
+  .modal p { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+  .modal input {
+    width:100%; padding:11px 12px; border:1px solid var(--border);
+    border-radius:10px; margin-bottom:10px; background:rgba(255,255,255,0.05);
+    color:var(--text); font-size:13px; outline:none;
+  }
+  body.light .modal input { background:#fff4eb; }
+
+  .modal-actions { display:flex; gap:10px; margin-top:6px; }
+  .modal-actions button {
+    flex:1; padding:12px; border-radius:10px; font-weight:900; cursor:pointer; border:none;
+    font-size:13px;
+  }
+  .btn-cancel {
+    background:rgba(255,255,255,0.1); color:var(--text);
+    border:none; border-radius:10px; padding:11px 14px;
+    font-weight:800; cursor:pointer; width:100%; margin-top:10px;
+    font-size:13px;
+  }
+  body.light .btn-cancel { background:#f3e3d7; color:#5a463a; }
+  .btn-pay { background:linear-gradient(135deg,#ff7b2e,#e04812); color:#fff; }
+
+  /* QR BOX INSIDE UPI MODAL */
+  .qr-box {
+    background:#ffffff;
+    border-radius:16px;
+    padding:14px;
+    margin: 6px auto 14px;
+    width: 220px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+  }
+  .qr-box img {
+    width: 190px;
+    height: 190px;
+    object-fit: contain;
+    display:block;
+    border-radius:8px;
+  }
+  .qr-caption {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #334155;
+    text-align: center;
+  }
+  .qr-order-info {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .upi-apps {
+    display:flex; justify-content:center; gap:8px; flex-wrap:wrap;
+    margin: 8px 0 12px;
+  }
+  .upi-chip {
+    background:rgba(255,255,255,0.07); border:1px solid var(--border);
+    border-radius:10px; padding:7px 10px; font-size:11px; font-weight:800;
+    color:var(--text);
+  }
+  .divider {
+    display:flex; align-items:center; gap:10px;
+    color:var(--muted); font-size:11px; font-weight:800;
+    margin: 10px 0;
+  }
+  .divider::before, .divider::after {
+    content:''; flex:1; height:1px; background:var(--border);
+  }
+
+  .upi-open-btn {
+    display:block; width:100%; text-decoration:none; text-align:center;
+    background:linear-gradient(135deg,#22c55e,#15803d); color:#fff;
+    border:none; border-radius:10px;
+    padding:14px; font-size:14px; font-weight:900;
+    box-shadow: 0 8px 22px rgba(34,197,94,0.35);
+    cursor:pointer;
+  }
+  .upi-secondary-btn {
+    display:block; width:100%; text-decoration:none; text-align:center;
+    background:rgba(255,255,255,0.08); color:var(--text);
+    border:1px solid var(--border); border-radius:10px;
+    padding:11px; font-size:12.5px; font-weight:800; margin-top:8px;
+    cursor:pointer;
+  }
+  .pay-status {
+    margin-top:12px; font-size:12.5px; font-weight:800; color:var(--gold);
+  }
+  .pay-status.ok { color: var(--green); }
+  .pay-status.err { color: var(--red); }
+
+  .dm-float {
+    position:fixed; bottom:18px; right:18px; z-index:90;
+    background:linear-gradient(135deg,#ff7b2e,#e04812); color:#fff;
+    border:none; border-radius:24px; padding:11px 18px; font-weight:900;
+    font-size:12px; cursor:pointer; box-shadow:0 8px 22px rgba(224,72,18,0.45);
+  }
+</style>
+
+<style id="premium">
+:root{--neon:#ff7a2f;--neon2:#ffb800;--neon3:#8b5cf6;--neon4:#22d3ee;--fd:'Orbitron','Segoe UI',sans-serif}
+html{background:#07040f}
+body{font-family:'Poppins','Segoe UI',system-ui,sans-serif;background:none;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:-2;background:radial-gradient(800px 500px at 10% -5%,rgba(255,106,43,.28),transparent 60%),radial-gradient(700px 500px at 95% 10%,rgba(139,92,246,.3),transparent 60%),radial-gradient(600px 400px at 50% 110%,rgba(34,211,238,.16),transparent 60%),linear-gradient(160deg,#120a24,#07040f)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,140,80,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,140,80,.07) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%);animation:gridmove 14s linear infinite}
+@keyframes gridmove{to{background-position:0 44px,44px 0}}
+body.light::before{background:linear-gradient(160deg,#fff4eb,#ffe6d5)}
+body.light::after{opacity:.3}
+/* loader */
+#loader{position:fixed;inset:0;z-index:100000;background:#07040f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s,visibility .6s}
+#loader.hide{opacity:0;visibility:hidden}
+.ld-ring{width:100px;height:100px;border-radius:50%;border:3px solid transparent;border-top-color:var(--neon);border-right-color:var(--neon3);border-bottom-color:var(--neon4);animation:spin 1s linear infinite;box-shadow:0 0 32px rgba(255,122,47,.5),inset 0 0 26px rgba(139,92,246,.4);position:relative}
+.ld-ring::after{content:'👑';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;animation:spin 1s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-title{font-family:var(--fd);font-weight:900;letter-spacing:6px;font-size:22px;color:#fff;text-shadow:0 0 12px var(--neon),0 0 34px var(--neon)}
+.ld-bar{width:230px;height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon2),var(--neon),var(--neon3));box-shadow:0 0 14px var(--neon);animation:ldfill 1.8s ease forwards}
+@keyframes ldfill{to{width:100%}}
+.ld-sub{font-size:11px;color:#a99bc4;letter-spacing:3px}
+/* nav */
+.topbar{background:rgba(10,6,20,.78);box-shadow:0 4px 30px rgba(255,122,47,.1)}
+.brand{font-family:var(--fd);font-size:16px}
+.online-pill small{font-family:var(--fd);letter-spacing:1px;font-size:11px;text-shadow:0 0 10px var(--neon)}
+.login-btn,.btn-orange,.btn-buy,.dm-float{position:relative;overflow:hidden}
+.btn-orange::after,.btn-buy::after{content:'';position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.2s infinite}
+@keyframes shine{to{left:140%}}
+.dm-float{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,47,.6)}50%{box-shadow:0 0 0 12px rgba(255,122,47,0)}}
+/* hero */
+.hero-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;padding:6px 14px;border-radius:20px;margin-bottom:14px;color:var(--neon2);border:1px solid rgba(255,184,0,.45);background:rgba(255,184,0,.08);box-shadow:0 0 18px rgba(255,184,0,.2)}
+.hero h1{font-family:var(--fd);font-size:clamp(26px,7vw,42px)}
+/* clock */
+.clock-card{max-width:440px;margin:22px auto;padding:18px;text-align:center;border-radius:20px;background:rgba(20,13,38,.72);border:1px solid rgba(255,122,47,.45);box-shadow:0 0 30px rgba(255,122,47,.22),inset 0 0 30px rgba(139,92,246,.12);backdrop-filter:blur(14px)}
+.clock-time{font-family:var(--fd);font-weight:900;font-size:44px;line-height:1;color:#fff;text-shadow:0 0 10px var(--neon),0 0 30px var(--neon)}
+.clock-time .cs{font-size:24px;color:var(--neon2)}
+.clock-time .cap{font-size:14px;margin-left:6px;color:var(--neon4)}
+body.light .clock-time{color:#261c17}
+.clock-date{font-size:12px;color:var(--muted);margin-top:10px;font-weight:600}
+.clock-status{display:inline-block;font-size:11px;font-weight:800;padding:5px 12px;border-radius:20px;margin-bottom:14px;border:1px solid}
+.clock-status.on{color:#4ade80;border-color:rgba(74,222,128,.5);background:rgba(34,197,94,.1)}
+.clock-status.off{color:#f87171;border-color:rgba(248,113,113,.5);background:rgba(239,68,68,.1)}
+/* ads */
+.ad-slider{position:relative;max-width:760px;margin:6px auto 22px;border-radius:18px;overflow:hidden;border:1px solid rgba(139,92,246,.5);box-shadow:0 0 28px rgba(139,92,246,.28)}
+.ad-slide{display:none;padding:20px 18px 26px;text-align:center;background:linear-gradient(120deg,rgba(255,122,47,.3),rgba(139,92,246,.34));animation:fadeIn .5s}
+.ad-slide.active{display:block}
+.ad-slide b{display:block;font-size:16px;font-weight:800;margin:8px 0 2px}
+.ad-slide small{display:block;color:var(--muted);margin-bottom:12px;font-size:12px}
+.ad-tag{font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 9px;border-radius:10px;background:rgba(0,0,0,.4);color:var(--neon2)}
+.ad-dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.ad-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer}
+.ad-dots i.on{background:var(--neon2);box-shadow:0 0 8px var(--neon2)}
+.ad-slot{max-width:760px;margin:0 auto 20px;text-align:center}.ad-slot:empty{display:none}
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.trust div{text-align:center;padding:12px 8px;border-radius:14px;font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--border);backdrop-filter:blur(10px)}
+.trust div span{display:block;font-size:22px;margin-bottom:4px}
+/* plans */
+.plan-card{border-radius:20px;overflow:hidden;background:linear-gradient(160deg,rgba(32,22,56,.88),rgba(16,10,30,.88))}
+body.light .plan-card{background:#fff}
+.plan-card::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,122,47,.75),transparent 40%,rgba(139,92,246,.65));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.plan-card.popular{box-shadow:0 0 40px rgba(255,122,47,.4),0 0 80px rgba(139,92,246,.2)}
+.pop-tag{top:16px;right:-32px;transform:rotate(45deg);padding:3px 34px}
+.plan-name{font-size:13px}
+.plan-price{font-family:var(--fd);font-size:30px;text-shadow:0 0 18px rgba(255,184,0,.5)}
+.sec-title{font-family:var(--fd);font-size:17px}
+.sec-sub{text-align:center;color:var(--muted);font-size:12px;margin:-8px 0 18px}
+.step-num{box-shadow:0 0 14px rgba(255,122,47,.6)}
+.info-card:hover,.stat-pill:hover{border-color:var(--neon);box-shadow:0 0 22px rgba(255,122,47,.25)}
+.stat-pill strong{font-family:var(--fd);text-shadow:0 0 14px rgba(255,184,0,.5)}
+/* sample profile */
+.sp-grid{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.sp-card{width:260px;padding:18px;border-radius:20px;text-align:center;position:relative;background:linear-gradient(160deg,rgba(32,22,56,.9),rgba(14,9,28,.9));border:1px solid var(--border)}
+body.light .sp-card{background:#fff}
+.sp-card.pro{border-color:var(--neon);box-shadow:0 0 34px rgba(255,122,47,.35)}
+.sp-tag{position:absolute;top:10px;left:10px;font-size:9px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.12)}
+.sp-card.pro .sp-tag{background:linear-gradient(135deg,var(--neon2),var(--neon));color:#1a0f00}
+.sp-av{width:74px;height:74px;margin:14px auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;background:#150d28;border:3px solid var(--neon3);box-shadow:0 0 20px rgba(139,92,246,.6)}
+.sp-card.pro .sp-av{border-color:var(--neon2);box-shadow:0 0 24px rgba(255,184,0,.7)}
+.sp-name{font-weight:800;font-size:15px}
+.sp-id{font-size:10px;color:var(--muted);margin-bottom:6px}
+.sp-stats{display:flex;justify-content:space-around;margin:12px 0}
+.sp-stats b{display:block;font-family:var(--fd);color:var(--neon2);font-size:15px}
+.sp-stats span{font-size:9px;color:var(--muted);font-weight:700}
+.sp-badges{margin-top:10px;font-size:20px;letter-spacing:4px}
+.sp-arrow{font-size:26px;color:var(--neon);text-shadow:0 0 14px var(--neon)}
+@media(max-width:600px){.sp-arrow{transform:rotate(90deg)}}
+/* footer */
+.footer{margin-top:40px;padding:26px 16px 90px;text-align:center;border-top:1px solid var(--border);background:rgba(8,5,16,.6);font-size:12px;color:var(--muted)}
+.footer .brand{font-size:18px;display:inline-block;margin-bottom:6px}
+.footer-links{display:flex;gap:16px;justify-content:center;margin:12px 0}
+.footer-links a{color:var(--neon);font-weight:700;cursor:pointer}
+/* reveal */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s,border-color .2s,box-shadow .2s}
+.rv.in{opacity:1;transform:none}
+.plan-card:hover{transform:translateY(-6px);box-shadow:0 0 34px rgba(255,122,47,.35)}
+</style>
+
+<style id="compact-neon-redesign">
+:root{
+ --bg:#070b14;--bg2:#0b1220;--card:rgba(15,24,40,.92);--card-solid:#101a2b;
+ --text:#edf7ff;--muted:#8ea4bd;--border:rgba(46,213,255,.18);
+ --orange:#27d7f2;--orange-dark:#0ea5c6;--gold:#a78bfa;
+ --neon:#27d7f2;--neon2:#a78bfa;--neon3:#38bdf8;--neon4:#34d399;
+}
+html{scroll-behavior:smooth;background:#070b14}
+body{padding-bottom:20px;color:var(--text);background:#070b14;font-family:'Poppins',system-ui,sans-serif}
+body::before{background:
+ radial-gradient(650px 380px at 8% 0%,rgba(39,215,242,.13),transparent 65%),
+ radial-gradient(620px 380px at 95% 8%,rgba(167,139,250,.14),transparent 65%),
+ linear-gradient(160deg,#0b1220,#070b14)}
+body::after{opacity:.32;background-image:linear-gradient(rgba(39,215,242,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(39,215,242,.035) 1px,transparent 1px);background-size:36px 36px}
+.topbar{padding:10px 4%;background:rgba(7,11,20,.92);border-bottom:1px solid rgba(39,215,242,.18);box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.brand{font-family:'Orbitron',sans-serif;color:#55e8ff;font-size:14px;letter-spacing:1px;text-shadow:0 0 14px rgba(39,215,242,.28)}
+.online-pill{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
+.online-pill small{color:#34d399;text-shadow:none}
+.nav-links{gap:4px}
+.nav-btn{font-size:11px;padding:8px 10px;border-radius:9px}
+.nav-btn.active{background:rgba(39,215,242,.12);color:#67eaff;box-shadow:inset 0 0 0 1px rgba(39,215,242,.2)}
+.login-btn,.btn-orange,.btn-buy,.btn-pay{background:linear-gradient(135deg,#22c9e8,#1685bd);box-shadow:0 5px 18px rgba(14,165,198,.22);border-radius:10px}
+.btn-soft,.btn-buy,.btn-cancel{border-color:rgba(39,215,242,.2);background:rgba(255,255,255,.045)}
+.hero{padding:30px 8px 18px}
+.hero-badge{color:#72eaff;border-color:rgba(39,215,242,.28);background:rgba(39,215,242,.07);box-shadow:none}
+.hero h1{font-family:'Orbitron',sans-serif;font-size:clamp(25px,6vw,38px);text-shadow:0 0 25px rgba(39,215,242,.15)}
+.hero h1 .orange{background:linear-gradient(90deg,#55e8ff,#a78bfa);-webkit-background-clip:text}
+.hero p{max-width:540px;margin:12px auto 18px}
+.clock-card{background:rgba(12,22,37,.8);border:1px solid rgba(39,215,242,.2);box-shadow:0 12px 35px rgba(0,0,0,.2)}
+.clock-time{font-size:38px;color:#e9fbff;text-shadow:0 0 16px rgba(39,215,242,.25)}
+.clock-time .cs{color:#55e8ff}.clock-time .cap{color:#a78bfa}
+.ad-slider{border-color:rgba(167,139,250,.25);box-shadow:none}
+.ad-slide{background:linear-gradient(120deg,rgba(39,215,242,.12),rgba(167,139,250,.13))}
+.ad-tag{color:#8beeff}
+.ad-slot{border:1px dashed rgba(39,215,242,.22);border-radius:12px;padding:12px;background:rgba(255,255,255,.02)}
+.ad-label{display:block;color:#6d829c;font-size:9px;letter-spacing:2px;margin-bottom:5px}
+.ad-placeholder{font-size:11px;color:#7289a4}.ad-video{display:block;width:min(100%,680px);max-height:340px;aspect-ratio:16/9;object-fit:contain;margin:8px auto;border-radius:14px;background:#050b14;border:1px solid rgba(39,215,242,.2)}
+.stat-pill,.trust div,.plan-card,.info-card,.faq-item,.table-wrap,.guild-banner,.sp-card,.lvl-box{background:rgba(13,22,37,.88);border-color:rgba(39,215,242,.15);box-shadow:none;backdrop-filter:blur(12px)}
+.stat-pill strong,.plan-price,.guild-price{color:#66eaff;text-shadow:none}
+.sec-title{font-family:'Orbitron',sans-serif;color:#eafaff;font-size:15px;letter-spacing:1px}
+.sec-title::after{background:linear-gradient(90deg,#27d7f2,#a78bfa);box-shadow:none}
+.plan-card{border-radius:15px;padding:16px;transition:transform .2s,border-color .2s}
+.plan-card::before{background:linear-gradient(140deg,rgba(39,215,242,.5),transparent 45%,rgba(167,139,250,.35))}
+.plan-card:hover{transform:translateY(-3px);border-color:#27d7f2;box-shadow:0 12px 28px rgba(0,0,0,.24)}
+.plan-card.popular{border:1px solid rgba(39,215,242,.65);box-shadow:0 0 24px rgba(39,215,242,.09)}
+.plan-name{color:#a8bed4}.plan-price{font-family:'Orbitron',sans-serif;font-size:26px}
+.plan-features{color:#d4e3f1}
+.pop-tag{background:linear-gradient(135deg,#55e8ff,#a78bfa);color:#07111d}
+.meter-fill{background:linear-gradient(90deg,#27d7f2,#a78bfa)}
+.btn-buy{font-size:10px}
+.btn-buy{font-size:10px}
+.lvl-box.active{background:linear-gradient(135deg,#27d7f2,#a78bfa);color:#07111d;box-shadow:none}
+.guild-banner{border-color:rgba(39,215,242,.45);box-shadow:none}
+.step-num{background:linear-gradient(135deg,#27d7f2,#a78bfa);color:#06111d;box-shadow:none}
+.info-card strong{color:#eafaff}
+.modal{background:#101a2b;border-color:rgba(39,215,242,.2)}
+.modal input{border-color:rgba(39,215,242,.2);background:#0a1321}
+.footer{background:#080e19;border-color:rgba(39,215,242,.14);padding-bottom:28px}
+.footer .brand{color:#55e8ff}
+.footer-links a{color:#55e8ff}
+.menu-toggle{display:none;background:rgba(39,215,242,.08);color:#70eaff;border:1px solid rgba(39,215,242,.2);border-radius:9px;padding:7px 11px;font-size:17px;font-weight:800}
+.plan-tools{display:flex;gap:8px;max-width:500px;margin:0 auto 14px}
+.plan-tools input{flex:1;min-width:0;background:#0d1726;color:#eafaff;border:1px solid rgba(39,215,242,.2);border-radius:10px;padding:11px 13px;outline:none}
+.plan-tools input:focus{border-color:#27d7f2;box-shadow:0 0 0 3px rgba(39,215,242,.08)}
+.plan-tools .btn-soft{padding:8px 12px}
+.ad-slot:empty{display:none}
+@media(max-width:760px){
+ .topbar{flex-wrap:wrap;gap:8px}
+ .topbar .brand{flex:1}
+ .topbar .online-pill{order:3;margin-left:auto}
+ .top-actions{order:2}
+ .menu-toggle{display:inline-block}
+ .nav-links{display:none;order:4;width:100%;flex-direction:column;align-items:stretch;padding:8px 0 4px}
+ .nav-links.open{display:flex}
+ .nav-btn{text-align:left;padding:11px 12px;background:rgba(255,255,255,.025)}
+ .hero{padding-top:24px}
+ .container{padding:12px}
+ .stats-row{gap:8px}
+ .stat-pill{min-width:90px;padding:10px 12px}
+ .stat-pill strong{font-size:18px}
+ .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .plan-card{padding:13px}
+ .plan-price{font-size:23px}
+ .plan-features{font-size:11px}
+ .card-btns{flex-direction:column}
+ .card-btns button{width:100%}
+}
+@media(max-width:390px){
+ .plans-grid{grid-template-columns:1fr}
+ .hero-btns button{width:100%}
+ .clock-time{font-size:32px}
+}
+</style>
+
+
+<style id="premium-v2">
+#sprog{position:fixed;top:0;left:0;height:3px;width:0;z-index:100001;background:linear-gradient(90deg,#55e8ff,#a78bfa,#ff7a2f);box-shadow:0 0 12px #55e8ff}
+.menu-toggle{display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:40px;height:40px;padding:0!important;cursor:pointer}
+.menu-toggle i{display:block;width:18px;height:2px;border-radius:2px;background:#70eaff;transition:.3s}
+.menu-toggle.open i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.menu-toggle.open i:nth-child(2){opacity:0;transform:scaleX(0)}
+.menu-toggle.open i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+#scrim{position:fixed;inset:0;z-index:300;background:rgba(3,6,12,.7);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:.3s}
+#scrim.show{opacity:1;visibility:visible}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(86vw,320px);z-index:301;display:flex;flex-direction:column;gap:4px;padding:18px 14px;overflow-y:auto;background:linear-gradient(170deg,#0f1a2e,#080d18);border-right:1px solid rgba(85,232,255,.25);box-shadow:20px 0 60px #000a;transform:translateX(-105%);transition:transform .38s cubic-bezier(.2,.9,.3,1)}
+#drawer.open{transform:none}
+.dr-head{padding:4px 6px 14px;border-bottom:1px solid rgba(85,232,255,.15);margin-bottom:8px}
+.dr-user{margin-top:8px;font-size:12px;color:#8ea4bd}
+.dr-sec{font-size:9px;letter-spacing:2px;color:#5f7794;font-weight:800;margin:10px 8px 4px}
+.dr-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:12px;padding:12px;background:transparent;color:#dbe9f7;font:600 13px Poppins,sans-serif;cursor:pointer;text-decoration:none;opacity:0;transform:translateX(-14px);transition:background .2s}
+#drawer.open .dr-item{animation:drin .4s forwards;animation-delay:calc(var(--n)*45ms)}
+@keyframes drin{to{opacity:1;transform:none}}
+.dr-item:hover,.dr-item.active{background:linear-gradient(120deg,rgba(85,232,255,.16),rgba(167,139,250,.14));box-shadow:inset 0 0 0 1px rgba(85,232,255,.22)}
+.dr-item b{margin-left:auto;font-size:9px;padding:2px 7px;border-radius:8px;background:linear-gradient(120deg,#55e8ff,#a78bfa);color:#07111d}
+.glass{background:rgba(13,22,37,.88);border:1px solid rgba(39,215,242,.16);border-radius:18px;padding:18px;backdrop-filter:blur(12px)}
+.dash-profile{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#55e8ff calc(var(--p)*1%),#1a2740 0);position:relative;box-shadow:0 0 28px rgba(85,232,255,.25)}
+.ring::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#0c1626}
+.ring b{position:relative;font:800 18px Orbitron,sans-serif;color:#eafaff}
+.dash-profile h3{font:800 18px Orbitron,sans-serif}
+.dash-profile p{font-size:12px;color:var(--muted);margin:4px 0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips span{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(85,232,255,.09);border:1px solid rgba(85,232,255,.22)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{text-align:center;transition:.25s}.kpi:hover{transform:translateY(-4px);border-color:#55e8ff}
+.kpi strong{display:block;font:800 26px Orbitron,sans-serif;background:linear-gradient(90deg,#55e8ff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.kpi span{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1px}
+.ord{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid rgba(85,232,255,.1);font-size:12px}
+.ord:last-child{border:0}.ord em{font-style:normal;font-size:10px;font-weight:800;padding:3px 10px;border-radius:12px}
+.ord .ok{color:#4ade80;background:rgba(74,222,128,.1)}.ord .wt{color:#fbbf24;background:rgba(251,191,36,.1)}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.demo{text-align:center;font-size:10px;color:#6d829c;margin:8px 0 0;letter-spacing:1px}
+#streakGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:14px 0}
+.sd{text-align:center;padding:12px 2px;border-radius:12px;font-size:10px;font-weight:800;background:#0a1321;border:1px solid rgba(85,232,255,.14);color:#6d829c;transition:.4s}
+.sd span{display:block;font-size:20px;margin-bottom:3px;filter:grayscale(1);opacity:.5;transition:.4s}
+.sd.done{color:#eafaff;border-color:#55e8ff;box-shadow:0 0 16px rgba(85,232,255,.3)}.sd.done span{filter:none;opacity:1;animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.5) rotate(12deg)}}
+.lb{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:12px}.lb>span:first-child{width:22px;font-weight:800}
+.lb div{flex:1}.lb i{display:block;height:7px;margin-top:5px;border-radius:9px;width:0;background:linear-gradient(90deg,#55e8ff,#a78bfa);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.sup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sup .glass{text-align:center;transition:.25s}.sup .glass:hover{transform:translateY(-5px);border-color:#55e8ff;box-shadow:0 14px 34px #0006}
+.sup .glass>span{display:block;font-size:30px;margin-bottom:6px;animation:flt 3s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-6px)}}
+.sup h4{font-size:14px;margin-bottom:4px}.sup p{font-size:12px;color:var(--muted);margin-bottom:12px}
+#cmdk{position:fixed;inset:0;z-index:400;display:none;align-items:flex-start;justify-content:center;padding:12vh 14px 0;background:rgba(3,6,12,.72);backdrop-filter:blur(6px)}
+#cmdk.show{display:flex}
+.cmd-box{width:min(100%,520px);border-radius:18px;overflow:hidden;background:#0d1626;border:1px solid rgba(85,232,255,.3);box-shadow:0 30px 90px #000c;animation:cin .25s}
+@keyframes cin{from{opacity:0;transform:translateY(-12px) scale(.97)}}
+#cmdIn{width:100%;padding:16px;background:transparent;border:0;border-bottom:1px solid rgba(85,232,255,.15);color:#fff;font-size:14px;outline:none}
+#cmdList{max-height:50vh;overflow-y:auto;padding:6px}
+.cmd{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:10px;font-size:13px;cursor:pointer}
+.cmd.sel{background:linear-gradient(120deg,rgba(85,232,255,.18),rgba(167,139,250,.16))}
+.cmd small{margin-left:auto;color:#6d829c;font-size:10px}
+.cmd-box>small{display:block;padding:9px 14px;font-size:10px;color:#6d829c;border-top:1px solid rgba(85,232,255,.12)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);z-index:500;padding:12px 20px;border-radius:14px;font-size:12px;font-weight:700;background:#0d1626;border:1px solid #55e8ff;box-shadow:0 10px 40px #000a;opacity:0;transition:.35s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.cf{position:fixed;z-index:600;pointer-events:none;font-size:20px;animation:cf 1.2s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+.hero h1 .orange{background-size:200% auto;animation:gshift 4s linear infinite}
+@keyframes gshift{to{background-position:200% center}}
+.hero-badge{animation:flt 3.5s ease-in-out infinite}
+.plan-card{transform-style:preserve-3d;will-change:transform}
+.btn-orange,.btn-soft,.btn-buy,.btn-pay{transition:transform .15s,box-shadow .2s}
+.btn-orange:active,.btn-soft:active,.btn-buy:active,.btn-pay:active{transform:scale(.95)}
+.btn-orange:hover,.btn-buy:hover{box-shadow:0 8px 28px rgba(39,215,242,.45)}
+body.light{--bg:#eef6fb;--text:#0b1a2a;--muted:#51677f;--card:rgba(255,255,255,.92);--border:rgba(14,100,140,.18)}
+html:has(body.light){background:#eef6fb}
+body.light{background:#eef6fb;color:#0b1a2a}
+body.light::before{background:linear-gradient(160deg,#f3fbff,#e6ecfb)}
+body.light .topbar{background:rgba(255,255,255,.92)}
+body.light :is(.stat-pill,.trust div,.plan-card,.info-card,.faq-item,.table-wrap,.guild-banner,.sp-card,.lvl-box,.clock-card,.glass,.sd,.modal){background:#fff;border-color:rgba(14,100,140,.18)}
+body.light :is(.hero h1,.sec-title,.plan-features,.clock-time,.sp-name,.kpi,.dash-profile h3,.ring b){color:#0b1a2a;text-shadow:none}
+body.light .ring::before{background:#fff}body.light #drawer{background:#f5fbff}body.light .dr-item{color:#0b1a2a}
+body.light :is(.modal input,.plan-tools input){background:#f1f7fb;color:#0b1a2a}
+</style>
+</head>
+<body>
+<div id="loader"><div class="ld-ring"></div><div class="ld-title">GLORY BOTS</div><div class="ld-bar"><i></i></div><div class="ld-sub">LOADING PREMIUM STORE ✨</div></div>
+
+<div id="sprog"></div>
+<div id="scrim" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true" aria-label="Menu">
+  <div class="dr-head"><div class="brand">GLORY<span>BOTS</span></div><div class="dr-user">👤 {{ current_user or 'Guest Player' }}</div></div>
+  <div class="dr-sec">PAGES</div>
+  <button class="nav-btn dr-item" style="--n:1" data-panel="plans">🛒 Plans</button>
+  <button class="nav-btn dr-item" style="--n:2" data-panel="dashboard">📈 Dashboard</button>
+  <button class="nav-btn dr-item" style="--n:3" data-panel="rewards">🎁 Rewards &amp; Rank</button>
+  <button class="nav-btn dr-item" style="--n:4" data-panel="compare">📊 Compare &amp; Guild</button>
+  <button class="nav-btn dr-item" style="--n:5" data-panel="support">🎧 Support</button>
+  <button class="nav-btn dr-item" style="--n:6" data-panel="faq">💬 FAQ &amp; Info</button>
+  <div class="dr-sec">TOOLS</div>
+  <button class="dr-item" style="--n:7" onclick="closeDrawer();openTracker()">📦 Track Order</button>
+  <button class="dr-item" style="--n:8" onclick="closeDrawer();openCmd()">⌘ Commands <b>Ctrl+K</b></button>
+  <a class="dr-item" style="--n:9" href="/how-to-use">📘 How to Use</a>
+  <button class="dr-item" style="--n:10" onclick="toggleTheme()">🌗 Light / Dark</button>
+  {% if current_user %}<button class="dr-item" style="--n:11" onclick="document.querySelector('.top-actions form button').click()">🚪 Log out</button>
+  {% else %}<a class="dr-item" style="--n:11" href="/account">🔐 Login / Create account</a>{% endif %}
+</aside>
+<div id="cmdk" onclick="if(event.target===this)closeCmd()"><div class="cmd-box"><input id="cmdIn" placeholder="🔎 Type a command... (buy, dashboard, theme)" autocomplete="off"><div id="cmdList"></div><small>↑↓ select · Enter run · Esc close</small></div></div>
+<div id="toast"></div>
+<header class="topbar">
+  <button class="menu-toggle" id="menuBtn" onclick="toggleMenu()" aria-label="Open menu"><i></i><i></i><i></i></button>
+  <div class="brand">GLORY<span>BOTS</span></div>
+  <nav class="nav-links">
+    <button class="nav-btn active" data-panel="plans">🛒 Plans</button>
+    <button class="nav-btn" data-panel="compare">📊 Compare & Guild</button>
+    <button class="nav-btn" data-panel="faq">💬 FAQ & Info</button>
+  </nav>
+  <div class="online-pill">🕒 LIVE TIME<small id="topTimer">--:--:--</small></div>
+  <div class="top-actions">
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Background Change">☀️</button>
+    {% if current_user %}
+    <span class="online-pill">👤 {{ current_user }}</span>
+    <form method="post" action="/logout" style="display:inline;margin:0"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="login-btn" type="submit">LOG OUT</button></form>
+    {% else %}
+    <a class="login-btn" href="/account" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🔐 LOGIN</a>
+    {% endif %}
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- PANEL 1: PLANS -->
+  <section class="panel active" id="panel-plans">
+    <div class="hero">
+      <div class="hero-badge">✨ PREMIUM GUILD STORE ✨</div>
+      <h1>👑 GUILD <span class="orange">GLORY</span><br>BOTS STORE</h1>
+      <p>Create an account or log in to securely place and track your orders.</p>
+      <div class="hero-btns">
+        <button class="btn-orange" onclick="document.getElementById('plansSection').scrollIntoView({behavior:'smooth'})">⚡ EXPLORE PLANS</button>
+        <button class="btn-soft" onclick="window.location.href='/how-to-use'">📘 HOW TO USE</button>
+        <button class="btn-soft" onclick="openTracker()">📦 TRACK ORDER</button>
+      </div>
+    </div>
+
+    <div class="clock-card">
+      <div class="clock-status on" id="adminStatus">🟢 ADMIN ONLINE</div>
+      <div class="clock-time"><span id="cHM">00:00</span><span class="cs" id="cSec">:00</span><span class="cap" id="cAp">AM</span></div>
+      <div class="clock-date" id="cDate"></div>
+    </div>
+
+    <div class="ad-slider">
+      <div class="ad-slide"><span class="ad-tag">📢 HOT DEAL</span><b>💎 PRO Plan — 12 Bots + 60K Glory</b><small>Sabse zyada bikne wala plan · sirf ₹60</small><button class="btn-orange" onclick="openPay('pro')">⚡ BUY ₹60</button></div>
+      <div class="ad-slide"><span class="ad-tag">👑 BEST OFFER</span><b>🚀 Guild Level 7 MAX — ₹700</b><small>Guild ko seedha sabse upar pahunchao</small><button class="btn-orange" onclick="openPay('guild_max')">👑 ORDER KARO</button></div>
+      <div class="ad-slide"><span class="ad-tag">⚡ STARTER</span><b>🔥 Sirf ₹20 mein shuru karo</b><small>4 Guild Bots + 20K Glory</small><button class="btn-orange" onclick="openPay('starter')">⚡ BUY ₹20</button></div>
+      <div class="ad-dots"><i></i><i></i><i></i></div>
+    </div>
+    <div class="ad-slot" aria-label="Advertisement">
+      <span class="ad-label">ADVERTISEMENT</span>
+      <video class="ad-video" controls muted autoplay playsinline loop preload="metadata" poster="/static/ads/ad-poster.jpg">
+        <source src="/static/ads/ad.mp4" type="video/mp4">
+        Your browser does not support video playback.
+      </video>
+      <div class="ad-placeholder">Guild Glory • Featured Video</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill"><strong>16</strong><span>🤖 MAX BOTS</span></div>
+      <div class="stat-pill"><strong>80K</strong><span>🏆 MAX GLORY</span></div>
+      <div class="stat-pill"><strong>Lvl 7</strong><span>🛡️ GUILD MAX</span></div>
+    </div>
+
+    <div class="trust"><div><span>🔒</span>Secure UPI Pay</div><div><span>⚡</span>Fast Process</div><div><span>✅</span>Auto Verify</div><div><span>💬</span>Direct Telegram</div></div>
+
+    <h2 class="sec-title" id="plansSection">🏆 GLORY BOT PLANS</h2>
+    <div class="plan-tools">
+      <input id="planSearch" type="search" placeholder="🔎 Search plans..." aria-label="Search plans">
+      <button class="btn-soft" onclick="clearPlanSearch()">✕ Clear</button>
+    </div>
+    <div class="plans-grid" id="plansGrid">
+
+      <div class="plan-card">
+        <div class="plan-name">⚡ STARTER</div>
+        <div class="plan-price">₹20</div>
+        <ul class="plan-features">
+          <li>🤖 4 Guild Bots</li>
+          <li>🏆 20K Glory</li>
+          <li>💰 ₹5 per bot</li>
+        </ul>
+        <div class="meter-bar"><div class="meter-fill"></div></div>
+        <div class="meter-text"><span>Glory meter</span><span>1000 glory/₹</span></div>
+        <div class="card-btns">
+          <button class="btn-buy" onclick="openPay('starter')">⚡ BUY NOW</button>
+          
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-name">🔥 BASIC</div>
+        <div class="plan-price">₹40</div>
+        <ul class="plan-features">
+          <li>🤖 8 Guild Bots</li>
+          <li>🏆 40K Glory</li>
+          <li>💰 ₹5 per bot</li>
+        </ul>
+        <div class="meter-bar"><div class="meter-fill"></div></div>
+        <div class="meter-text"><span>Glory meter</span><span>1000 glory/₹</span></div>
+        <div class="card-btns">
+          <button class="btn-buy" onclick="openPay('basic')">⚡ BUY NOW</button>
+          
+        </div>
+      </div>
+
+      <div class="plan-card popular">
+        <div class="pop-tag">⭐ POPULAR</div>
+        <div class="plan-name">💎 PRO</div>
+        <div class="plan-price">₹60</div>
+        <ul class="plan-features">
+          <li>🤖 12 Guild Bots</li>
+          <li>🏆 60K Glory</li>
+          <li>💰 ₹5 per bot</li>
+        </ul>
+        <div class="meter-bar"><div class="meter-fill"></div></div>
+        <div class="meter-text"><span>Glory meter</span><span>1000 glory/₹</span></div>
+        <div class="card-btns">
+          <button class="btn-buy" onclick="openPay('pro')">⚡ BUY NOW</button>
+          
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-name">👑 ELITE</div>
+        <div class="plan-price">₹80</div>
+        <ul class="plan-features">
+          <li>🤖 16 Guild Bots</li>
+          <li>🏆 80K Glory</li>
+          <li>💰 ₹5 per bot</li>
+        </ul>
+        <div class="meter-bar"><div class="meter-fill"></div></div>
+        <div class="meter-text"><span>Glory meter</span><span>1000 glory/₹</span></div>
+        <div class="card-btns">
+          <button class="btn-buy" onclick="openPay('elite')">⚡ BUY NOW</button>
+          
+        </div>
+      </div>
+
+    </div>
+    <h2 class="sec-title">🎮 SAMPLE PROFILE</h2>
+    <p class="sec-sub">Order ke baad tumhari guild profile aisi dikhegi (sample preview)</p>
+    <div class="sp-grid">
+      <div class="sp-card"><span class="sp-tag">BEFORE</span><div class="sp-av">🥷</div><div class="sp-name">ShadowKing</div><div class="sp-id">ID • 4829XXXXX</div>
+        <div class="sp-stats"><div><b>Lvl 3</b><span>🛡️ GUILD</span></div><div><b>12K</b><span>🏆 GLORY</span></div><div><b>4</b><span>🤖 BOTS</span></div></div>
+        <div class="meter-bar"><div class="meter-fill" style="width:30%"></div></div><div class="sp-badges">🥉</div></div>
+      <div class="sp-arrow">➜</div>
+      <div class="sp-card pro"><span class="sp-tag">AFTER ✨</span><div class="sp-av">👑</div><div class="sp-name">ShadowKing 💎</div><div class="sp-id">ID • 4829XXXXX</div>
+        <div class="sp-stats"><div><b>Lvl 7</b><span>🛡️ GUILD</span></div><div><b>80K</b><span>🏆 GLORY</span></div><div><b>16</b><span>🤖 BOTS</span></div></div>
+        <div class="meter-bar"><div class="meter-fill" style="width:100%"></div></div><div class="sp-badges">🥇🏆💎🔥</div></div>
+    </div>
+    <div style="text-align:center;margin-top:22px"><button class="btn-orange" onclick="openPay('pro')">💎 APNI PROFILE UPGRADE KARO</button></div>
+  </section>
+
+  <!-- PANEL 2: COMPARE & GUILD -->
+  <section class="panel" id="panel-compare">
+    <h2 class="sec-title">📊 COMPARE PLANS</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PLAN</th><th>PRICE</th><th>BOTS</th><th>GLORY</th><th>₹/BOT</th><th>GLORY/₹</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>⚡ Starter</td><td>₹20</td><td>4</td><td>20K</td><td>₹5</td><td>1000</td></tr>
+          <tr><td>🔥 Basic</td><td>₹40</td><td>8</td><td>40K</td><td>₹5</td><td>1000</td></tr>
+          <tr><td>💎 Pro</td><td>₹60</td><td>12</td><td>60K</td><td>₹5</td><td>1000</td></tr>
+          <tr><td>👑 Elite</td><td>₹80</td><td>16</td><td>80K</td><td>₹5</td><td>1000</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec-title">🪜 GUILD LEVEL LADDER</h2>
+    <div class="ladder-row">
+      <div class="lvl-box" onclick="selectLvl(this)">1<span>Lvl</span></div>
+      <div class="lvl-box" onclick="selectLvl(this)">2<span>Lvl</span></div>
+      <div class="lvl-box" onclick="selectLvl(this)">3<span>Lvl</span></div>
+      <div class="lvl-box" onclick="selectLvl(this)">4<span>Lvl</span></div>
+      <div class="lvl-box" onclick="selectLvl(this)">5<span>Lvl</span></div>
+      <div class="lvl-box" onclick="selectLvl(this)">6<span>Lvl</span></div>
+      <div class="lvl-box active" onclick="selectLvl(this)">7<span>MAX</span></div>
+    </div>
+
+    <div class="guild-banner">
+      <div>
+        <h3>👑 Guild Level 7 MAX</h3>
+        <p>Guild ko seedha sabse upar ke level par pahunchao.</p>
+      </div>
+      <div class="guild-price-box">
+        <div class="guild-price">₹700</div>
+        <button class="btn-orange" style="margin-top:8px;" onclick="openPay('guild_max')">👑 ORDER KARO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 3: FAQ & INFO -->
+  <section class="panel" id="panel-faq">
+    <h2 class="sec-title">💎 KYUN HUM</h2>
+    <div class="features-grid">
+      <div class="info-card"><strong>⚡ Fast Process</strong><br>Ek click mein UPI app popup + QR.</div>
+      <div class="info-card"><strong>🔒 Safe</strong><br>Seedha UPI/FamPay se pay.</div>
+      <div class="info-card"><strong>💬 Direct Telegram</strong><br>Koi beech ka banda nahi.</div>
+      <div class="info-card"><strong>🔥 Daily Streak</strong><br>Roz login karo, streak badhao.</div>
+      <div class="info-card"><strong>📱 Mobile Friendly</strong><br>GPay / PhonePe / FamPay popup + QR.</div>
+      <div class="info-card"><strong>💎 Clear Pricing</strong><br>Saare rate saaf dikhte hain.</div>
+    </div>
+
+    <h2 class="sec-title">❓ FAQ</h2>
+    <details class="faq-item" open>
+      <summary>💳 Payment kaise karein?</summary>
+      <p>Order popup mein QR code dikhega — scan karke pay karo. Ya "Open UPI App Popup" button se phone ke GPay / PhonePe / FamPay popup kholo.</p>
+    </details>
+    <details class="faq-item">
+      <summary>🚫 Free plan kyun nahi hai?</summary>
+      <p>Ab sirf paid plans available hain — Starter (₹20) se Elite (₹80) tak.</p>
+    </details>
+    <details class="faq-item">
+      <summary>👑 Guild Level 7 MAX kya hai?</summary>
+      <p>Ye direct Guild ko Level 7 par le jata hai, price ₹700.</p>
+    </details>
+  </section>
+
+  <!-- PANEL: DASHBOARD -->
+  <section class="panel" id="panel-dashboard">
+    <h2 class="sec-title">📈 MY DASHBOARD</h2>
+    <div class="glass dash-profile">
+      <div class="ring"><b data-count="72" data-suf="%">0%</b></div>
+      <div><h3>{{ current_user or 'Guest Player' }}</h3>
+        <p>{% if current_user %}Verified member · Guild Glory{% else %}Login karke apna dashboard unlock karo{% endif %}</p>
+        <div class="chips"><span>🛡️ Guild Lvl 3</span><span>🔥 <em id="stkTxt" style="font-style:normal">0</em> day streak</span><span>⭐ Pro Member</span></div></div>
+    </div>
+    <div class="kpis">
+      <div class="glass kpi"><strong data-count="12">0</strong><span>📦 ORDERS</span></div>
+      <div class="glass kpi"><strong data-count="60" data-suf="K">0</strong><span>🏆 GLORY</span></div>
+      <div class="glass kpi"><strong data-count="12">0</strong><span>🤖 BOTS</span></div>
+      <div class="glass kpi"><strong data-count="480" data-pre="₹">0</strong><span>💳 SPENT</span></div>
+    </div>
+    <div class="glass"><b style="font-size:13px">🧾 Recent Orders</b>
+      <div class="ord"><span>💎 Pro · 12 Bots</span><span>₹60</span><em class="ok">PAID</em></div>
+      <div class="ord"><span>🔥 Basic · 8 Bots</span><span>₹40</span><em class="ok">PAID</em></div>
+      <div class="ord"><span>⚡ Starter · 4 Bots</span><span>₹20</span><em class="wt">PENDING</em></div>
+      <p class="demo">SAMPLE PREVIEW DATA</p></div>
+    <div class="qa"><button class="btn-orange" onclick="openPay('pro')">💎 Buy Pro</button><button class="btn-soft" onclick="openTracker()">📦 Track Order</button><button class="btn-soft" onclick="goPanel('rewards')">🎁 Rewards</button></div>
+  </section>
+
+  <!-- PANEL: REWARDS -->
+  <section class="panel" id="panel-rewards">
+    <h2 class="sec-title">🎁 DAILY STREAK</h2>
+    <div class="glass" style="text-align:center">
+      <p style="font-size:12px;color:var(--muted)">Roz check-in karo aur 7 din ka streak poora karo</p>
+      <div id="streakGrid"></div>
+      <button class="btn-orange" id="claimBtn" onclick="claimStreak(event)">🔥 CHECK-IN TODAY</button>
+    </div>
+    <h2 class="sec-title">🏅 TOP GUILDS</h2>
+    <div class="glass" id="lbBox">
+      <div class="lb"><span>🥇</span><div>ShadowKing<i data-w="100"></i></div><b>80K</b></div>
+      <div class="lb"><span>🥈</span><div>NeoWolf<i data-w="84"></i></div><b>67K</b></div>
+      <div class="lb"><span>🥉</span><div>RageQueen<i data-w="71"></i></div><b>57K</b></div>
+      <div class="lb"><span>4</span><div>BlazeX<i data-w="55"></i></div><b>44K</b></div>
+      <div class="lb"><span>5</span><div>VoidKnight<i data-w="38"></i></div><b>30K</b></div>
+      <p class="demo">SAMPLE LEADERBOARD</p>
+    </div>
+  </section>
+
+  <!-- PANEL: SUPPORT -->
+  <section class="panel" id="panel-support">
+    <h2 class="sec-title">🎧 SUPPORT CENTER</h2>
+    <div class="sup">
+      <div class="glass"><span>💬</span><h4>Telegram Support</h4><p>Direct admin se baat karo</p><a class="btn-orange" style="display:inline-block;text-decoration:none" href="https://t.me/zx_om_ff_0" target="_blank" rel="noopener">OPEN CHAT</a></div>
+      <div class="glass"><span>📦</span><h4>Order Status</h4><p>Order ID se payment check karo</p><button class="btn-soft" onclick="openTracker()">TRACK NOW</button></div>
+      <div class="glass"><span>📘</span><h4>How to Use</h4><p>Step-by-step guide dekho</p><a class="btn-soft" style="display:inline-block;text-decoration:none" href="/how-to-use">OPEN GUIDE</a></div>
+      <div class="glass"><span>⌘</span><h4>Quick Commands</h4><p>Ctrl+K se kuch bhi turant kholo</p><button class="btn-soft" onclick="openCmd()">OPEN COMMANDS</button></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="brand">👑 GLORY BOTS</div>
+  <div>Premium Guild Glory Store ✨</div>
+  <div class="footer-links"><a onclick="goPanel('plans')">🛒 Plans</a><a onclick="goPanel('compare')">📊 Compare</a><a onclick="goPanel('faq')">💬 FAQ</a></div>
+  <div class="footer-trust">🔒 Secure payment flow &nbsp;•&nbsp; 📦 Order tracking &nbsp;•&nbsp; ⚡ Mobile friendly</div>
+  <div>© <span id="yr"></span> Glory Bots · Created for Guild players</div>
+</footer>
+
+<!-- ORDER TRACKER -->
+<div class="modal-bg" id="trackModal">
+  <div class="modal">
+    <h3>📦 Track Your Order</h3>
+    <p>Enter the order ID you received during checkout.</p>
+    <input type="text" id="trackOrderId" placeholder="Order ID">
+    <div id="trackStatus" class="pay-status">Enter your order ID to check its status.</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" style="margin-top:0" onclick="closeTracker()">Close</button>
+      <button class="btn-pay" onclick="trackOrder()">CHECK STATUS</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 1 MODAL: NAME + GAME ID -->
+<div class="modal-bg" id="payModal">
+  <div class="modal">
+    <h3 id="modalTitle">Confirm Order</h3>
+    <p id="modalDesc">Apna naam aur Game ID daalein</p>
+    <input type="text" id="custName" placeholder="Aapka Naam (optional)" />
+    <input type="text" id="gameId" placeholder="Game ID (optional)" />
+    <div class="modal-actions">
+      <button class="btn-cancel" style="margin-top:0;" onclick="closePay()">Cancel</button>
+      <button class="btn-pay" id="payNowBtn" onclick="submitPay()">Continue to UPI</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2 MODAL: QR + UPI APP POPUP -->
+<div class="modal-bg" id="upiModal">
+  <div class="modal">
+    <h3>💳 Pay via UPI</h3>
+    <div class="qr-order-info" id="upiDesc">Amount: ₹80 | Order ID: fg_...</div>
+
+    <!-- QR CODE DIRECTLY INSIDE MODAL -->
+    <div class="qr-box" id="qrBox">
+      <img id="qrImg" alt="UPI QR Code" />
+      <div class="qr-caption">SCAN WITH ANY UPI APP</div>
+    </div>
+
+    <div class="upi-apps">
+      <span class="upi-chip">GPay</span>
+      <span class="upi-chip">PhonePe</span>
+      <span class="upi-chip">FamPay</span>
+      <span class="upi-chip">Paytm</span>
+      <span class="upi-chip">BHIM</span>
+    </div>
+
+    <div class="divider">OR PAY VIA APP POPUP</div>
+
+    <!-- Direct UPI intent link -> phone UPI apps popup -->
+    <a id="upiIntentBtn" class="upi-open-btn" href="#">📲 Open UPI App Popup</a>
+
+    <!-- Fallback: FamGateway QR / Hosted Checkout -->
+    <a id="checkoutFallbackBtn" class="upi-secondary-btn" href="#" target="_blank" style="display:none;">
+      🖼️ Open FamGateway Checkout Page
+    </a>
+
+    <div id="payStatus" class="pay-status">⏳ Waiting for payment...</div>
+    <button class="btn-cancel" onclick="closeUpi()">Cancel</button>
+  </div>
+</div>
+
+<script>
+  const USER_LOGGED_IN = {{ 'true' if current_user else 'false' }};
+  const CURRENT_USERNAME = {{ (current_user or '')|tojson }};
+  function toggleMenu() {
+    const nav = document.querySelector('.nav-links');
+    const btn = document.getElementById('menuToggle');
+    const opened = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(opened));
+    btn.textContent = opened ? '✕' : '☰';
+  }
+
+  function clearPlanSearch() {
+    const input = document.getElementById('planSearch');
+    if (input) { input.value = ''; filterPlans(''); }
+  }
+
+  function filterPlans(query) {
+    const q = query.trim().toLowerCase();
+    document.querySelectorAll('#plansGrid .plan-card').forEach(card => {
+      card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  function openTracker() {
+    document.getElementById('trackModal').classList.add('show');
+    document.getElementById('trackOrderId').value = localStorage.getItem('gg_pending_order_id') || '';
+    document.getElementById('trackStatus').textContent = 'Enter your order ID to check its status.';
+  }
+
+  function closeTracker() {
+    document.getElementById('trackModal').classList.remove('show');
+  }
+
+  async function trackOrder() {
+    const id = document.getElementById('trackOrderId').value.trim();
+    const status = document.getElementById('trackStatus');
+    if (!id) { status.className = 'pay-status err'; status.textContent = 'Please enter an order ID.'; return; }
+    status.className = 'pay-status';
+    status.textContent = '⏳ Checking order status...';
+    try {
+      const response = await fetch('/api/verify-order/' + encodeURIComponent(id));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not find this order.');
+      if (data.paid) {
+        status.className = 'pay-status ok';
+        status.textContent = '✅ Payment received. Order confirmed.';
+      } else if (data.status === 'expired') {
+        status.className = 'pay-status err';
+        status.textContent = '⌛ This order has expired. Please create a new order.';
+      } else {
+        status.className = 'pay-status';
+        status.textContent = '⏳ Payment is still pending.';
+      }
+    } catch (error) {
+      status.className = 'pay-status err';
+      status.textContent = error.message || 'Unable to check order right now.';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const search = document.getElementById('planSearch');
+    if (search) search.addEventListener('input', event => filterPlans(event.target.value));
+  });
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+      const nav = document.querySelector('.nav-links');
+      if (nav) nav.classList.remove('open');
+      const menu = document.getElementById('menuToggle');
+      if (menu) { menu.textContent = '☰'; menu.setAttribute('aria-expanded', 'false'); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+
+  function selectLvl(el) {
+    document.querySelectorAll('.lvl-box').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  let selectedPlan = 'starter';
+  let currentOrderId = null;
+  let pollTimer = null;
+  const PLAN_PRICES = { starter: '₹20', basic: '₹40', pro: '₹60', elite: '₹80', guild_max: '₹700' };
+
+  function openPay(plan) {
+    if (!USER_LOGGED_IN) {
+      window.location.href = '/account?next=' + encodeURIComponent('/');
+      return;
+    }
+    selectedPlan = plan;
+    document.getElementById('modalTitle').textContent = 'Order: ' + plan.toUpperCase() + ' — ' + PLAN_PRICES[plan];
+    document.getElementById('modalDesc').textContent = 'Naam aur Game ID daalein (optional)';
+    document.getElementById('payModal').classList.add('show');
+  }
+
+  function closePay() {
+    document.getElementById('payModal').classList.remove('show');
+  }
+
+  function closeUpi() {
+    document.getElementById('upiModal').classList.remove('show');
+    if (pollTimer) clearInterval(pollTimer);
+  }
+
+  async function submitPay() {
+    const btn = document.getElementById('payNowBtn');
+    btn.disabled = true;
+    btn.textContent = 'Creating order...';
+
+    try {
+      const res = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan: selectedPlan,
+          customer_name: document.getElementById('custName').value || 'Guild Member',
+          game_id: document.getElementById('gameId').value || ''
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.error || 'Payment error');
+        btn.disabled = false;
+        btn.textContent = 'Continue to UPI';
+        return;
+      }
+
+      currentOrderId = data.order_id;
+      localStorage.setItem('gg_pending_order_id', data.order_id);
+
+      closePay();
+      showUpiModal(data);
+
+      btn.disabled = false;
+      btn.textContent = 'Continue to UPI';
+    } catch (err) {
+      console.error(err);
+      alert('Network error');
+      btn.disabled = false;
+      btn.textContent = 'Continue to UPI';
+    }
+  }
+
+  function buildQrFallback(upiIntent, checkoutUrl) {
+    const payload = upiIntent || checkoutUrl;
+    if (!payload) return '';
+    return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(payload);
+  }
+
+  function showUpiModal(data) {
+    const modal = document.getElementById('upiModal');
+    const desc = document.getElementById('upiDesc');
+    const upiBtn = document.getElementById('upiIntentBtn');
+    const fallbackBtn = document.getElementById('checkoutFallbackBtn');
+    const statusEl = document.getElementById('payStatus');
+    const qrBox = document.getElementById('qrBox');
+    const qrImg = document.getElementById('qrImg');
+
+    desc.textContent = 'Amount: ₹' + data.amount + ' | Order ID: ' + data.order_id;
+    statusEl.className = 'pay-status';
+    statusEl.textContent = '⏳ Waiting for payment...';
+
+    // --- QR CODE SETUP ---
+    const fallbackQr = buildQrFallback(data.upi_intent, data.checkout_url);
+    const primaryQr = data.qr_url || fallbackQr;
+
+    if (primaryQr) {
+      qrBox.style.display = 'flex';
+      qrImg.onerror = function () {
+        if (fallbackQr && qrImg.src !== fallbackQr) {
+          qrImg.src = fallbackQr;
+        } else {
+          qrBox.style.display = 'none';
+        }
+      };
+      qrImg.src = primaryQr;
+    } else {
+      qrBox.style.display = 'none';
+    }
+
+    // --- UPI INTENT POPUP ---
+    if (data.upi_intent) {
+      upiBtn.href = data.upi_intent;
+      upiBtn.style.display = 'block';
+    } else {
+      upiBtn.style.display = 'none';
+    }
+
+    // --- FAMGATEWAY CHECKOUT LINK ---
+    if (data.checkout_url) {
+      fallbackBtn.href = data.checkout_url;
+      fallbackBtn.style.display = 'block';
+    } else {
+      fallbackBtn.style.display = 'none';
+    }
+
+    modal.classList.add('show');
+    startPolling(data.order_id);
+  }
+
+  function startPolling(orderId) {
+    if (pollTimer) clearInterval(pollTimer);
+    const statusEl = document.getElementById('payStatus');
+
+    async function check() {
+      try {
+        const res = await fetch('/api/verify-order/' + encodeURIComponent(orderId));
+        const data = await res.json();
+
+        if (data.paid) {
+          statusEl.className = 'pay-status ok';
+          statusEl.textContent = '✅ Payment Successful! Order Confirmed.';
+          localStorage.removeItem('gg_pending_order_id');
+          if (pollTimer) clearInterval(pollTimer);
+        } else if (data.status === 'expired') {
+          statusEl.className = 'pay-status err';
+          statusEl.textContent = '⌛ Order expired. Naya order banayein.';
+          if (pollTimer) clearInterval(pollTimer);
+        }
+      } catch (e) {
+        // silent retry
+      }
+    }
+
+    check();
+    pollTimer = setInterval(check, 3000);
+  }
+
+  // Use this same index.html for the payment-success return page.
+  if (window.location.pathname === '/payment-success' && document.getElementById('paymentReturn')) {
+    document.getElementById('paymentReturn').classList.add('show');
+    const returnStatus = document.getElementById('returnStatus');
+    const orderId = localStorage.getItem('gg_pending_order_id');
+    let returnTimer = null;
+    if (!orderId) {
+      returnStatus.className = 'return-status error';
+      returnStatus.textContent = '⚠️ Order ID not found. Please contact support.';
+    } else {
+      async function verifyReturnedPayment() {
+        try {
+          const response = await fetch('/api/verify-order/' + encodeURIComponent(orderId));
+          const result = await response.json();
+          if (result.paid) {
+            returnStatus.className = 'return-status success';
+            returnStatus.textContent = '✅ Payment successful! Order confirmed.';
+            localStorage.removeItem('gg_pending_order_id');
+            if (returnTimer) clearInterval(returnTimer);
+          } else if (result.status === 'expired') {
+            returnStatus.className = 'return-status error';
+            returnStatus.textContent = '⌛ Order expired. Please create a new order.';
+            if (returnTimer) clearInterval(returnTimer);
+          } else {
+            returnStatus.textContent = '⏳ Payment pending... Please wait.';
+          }
+        } catch (error) {
+          returnStatus.className = 'return-status error';
+          returnStatus.textContent = '⚠️ Verification check failed. Retrying...';
+        }
+      }
+      verifyReturnedPayment();
+      returnTimer = setInterval(verifyReturnedPayment, 3000);
+    }
+  }
+</script>
+
+<style>
+  .payment-return{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(800px 500px at 20% 0%,rgba(255,107,43,.25),transparent 60%),radial-gradient(700px 500px at 85% 20%,rgba(108,92,231,.25),transparent 60%),#090611;color:#f6f0ff;font-family:'Segoe UI',system-ui,sans-serif}
+  .payment-return.show{display:flex}
+  .payment-return .return-box{background:rgba(25,18,42,.92);border:1px solid rgba(255,138,76,.25);border-radius:18px;padding:36px 26px;max-width:400px;width:100%;backdrop-filter:blur(12px);box-shadow:0 20px 70px rgba(0,0,0,.35)}
+  .payment-return h2{font-size:21px;margin-bottom:10px}
+  .payment-return p{color:#a99bc4;font-size:13px}
+  .payment-return .return-status{margin-top:16px;font-weight:900;font-size:15px;color:#ffb800}
+  .payment-return .return-status.success{color:#22c55e}
+  .payment-return .return-status.error{color:#ef4444}
+  .payment-return a{display:inline-block;margin-top:18px;color:#ff7a2f;text-decoration:none;font-weight:800;font-size:13px}
+</style>
+<div class="payment-return" id="paymentReturn">
+  <div class="return-box">
+    <h2>💳 Payment Verification</h2>
+    <p>Your payment is being verified. Please wait...</p>
+    <div id="returnStatus" class="return-status">⏳ Pending...</div>
+    <a href="/">← Back to Store</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  const pad=n=>String(n).padStart(2,'0');
+  function adminOffline(){
+    const h=parseInt(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',hour12:false}).format(new Date()),10)%24;
+    return h>=21&&h<23;
+  }
+  function tick(){
+    const d=new Date(), h=d.getHours(), ap=h>=12?'PM':'AM', h12=h%12||12;
+    cHM.textContent=pad(h12)+':'+pad(d.getMinutes());
+    cSec.textContent=':'+pad(d.getSeconds());
+    cAp.textContent=ap;
+    cDate.textContent='📅 '+d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    topTimer.textContent=pad(h12)+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' '+ap;
+    const off=adminOffline();
+    adminStatus.className='clock-status '+(off?'off':'on');
+    adminStatus.textContent=off?'🔴 ADMIN OFFLINE — 9 PM – 11 PM IST':'🟢 ADMIN ONLINE — Orders open';
+  }
+  tick(); setInterval(tick,1000);
+
+  const L=document.getElementById('loader');
+  window.addEventListener('load',()=>setTimeout(()=>L.classList.add('hide'),1900));
+  setTimeout(()=>L.classList.add('hide'),4000);
+
+  const s=[...document.querySelectorAll('.ad-slide')], d=[...document.querySelectorAll('.ad-dots i')]; let i=0;
+  function show(n){i=n;s.forEach((e,k)=>e.classList.toggle('active',k===n));d.forEach((e,k)=>e.classList.toggle('on',k===n));}
+  d.forEach((e,k)=>e.onclick=()=>show(k)); show(0); setInterval(()=>show((i+1)%s.length),4500);
+
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.1});
+  document.querySelectorAll('.plan-card,.info-card,.sp-card,.faq-item,.stat-pill,.trust div').forEach(e=>{e.classList.add('rv');io.observe(e);});
+
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  window.goPanel=p=>document.querySelector('.nav-btn[data-panel="'+p+'"]').click();
+})();
+</script>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],B=document.body;
+const S=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2400)}
+/* theme */
+window.toggleTheme=()=>{const l=B.classList.toggle('light');$('#themeBtn').textContent=l?'🌙':'☀️';S('gg_theme',l?'light':'dark')};
+if(S('gg_theme')==='light'){B.classList.add('light');$('#themeBtn').textContent='🌙'}
+/* hamburger drawer */
+const dr=$('#drawer'),sc=$('#scrim'),mb=$('#menuBtn');
+window.openDrawer=()=>{dr.classList.add('open');sc.classList.add('show');mb.classList.add('open');dr.setAttribute('aria-hidden','false')};
+window.closeDrawer=()=>{dr.classList.remove('open');sc.classList.remove('show');mb.classList.remove('open');dr.setAttribute('aria-hidden','true')};
+window.toggleMenu=()=>dr.classList.contains('open')?closeDrawer():openDrawer();
+$$('#drawer .dr-item').forEach(b=>b.addEventListener('click',e=>{if(b.dataset.panel||b.tagName==='A')closeDrawer()}));
+/* counters + bars per page */
+function count(el){const t=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf||'',r=el.closest('.ring'),t0=performance.now();
+ (function f(n){const k=Math.min(1,(n-t0)/1300),v=Math.round(t*(1-Math.pow(1-k,3)));el.textContent=pre+v+suf;if(r)r.style.setProperty('--p',v);if(k<1)requestAnimationFrame(f)})(t0)}
+function run(){const a=$('.panel.active');if(!a)return;a.querySelectorAll('[data-count]').forEach(count);
+ a.querySelectorAll('[data-w]').forEach(e=>{e.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.width=e.dataset.w+'%'))})}
+$$('.nav-btn').forEach(b=>b.addEventListener('click',()=>setTimeout(run,60)));
+/* streak */
+const day=d=>d.toISOString().slice(0,10);
+function st(){try{return JSON.parse(S('gg_streak'))||{n:0,d:''}}catch(e){return{n:0,d:''}}}
+const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],icons=['🥉','🥉','🥈','🥈','🥇','💎','👑'];
+function drawStreak(){const s=st(),g=$('#streakGrid');g.innerHTML=icons.map((c,k)=>'<div class="sd'+(s.n>0&&k<((s.n-1)%7)+1?' done':'')+'"><span>'+c+'</span>Day '+(k+1)+'</div>').join('');$('#stkTxt').textContent=s.n;
+ const c=$('#claimBtn');if(s.d===day(new Date())){c.textContent='✅ CHECKED IN TODAY';c.disabled=true}}
+window.claimStreak=ev=>{const s=st(),t=new Date(),y=new Date(t-864e5);
+ if(s.d===day(t))return toast('Aaj ka check-in ho chuka ✅');
+ s.n=s.d===day(y)?s.n+1:1;s.d=day(t);S('gg_streak',JSON.stringify(s));drawStreak();toast('🔥 '+s.n+' day streak!');
+ for(let i=0;i<18;i++){const e=document.createElement('span');e.className='cf';e.textContent=['✨','🔥','👑','💎'][i%4];e.style.cssText='left:'+ev.clientX+'px;top:'+ev.clientY+'px;--x:'+(Math.random()*300-150)+'px;--y:'+(Math.random()*-260-30)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1300)}};
+drawStreak();
+/* command palette */
+const P=[['🛒','Open Plans','go',()=>goPanel('plans')],['📈','Open Dashboard','go',()=>goPanel('dashboard')],['🎁','Open Rewards','go',()=>goPanel('rewards')],['📊','Compare & Guild','go',()=>goPanel('compare')],['🎧','Support','go',()=>goPanel('support')],['💬','FAQ','go',()=>goPanel('faq')],
+['⚡','Buy Starter ₹20','buy',()=>openPay('starter')],['🔥','Buy Basic ₹40','buy',()=>openPay('basic')],['💎','Buy Pro ₹60','buy',()=>openPay('pro')],['👑','Buy Elite ₹80','buy',()=>openPay('elite')],['🚀','Buy Guild Level 7 MAX ₹700','buy',()=>openPay('guild_max')],
+['📦','Track Order','tool',()=>openTracker()],['📘','How to Use','tool',()=>location.href='/how-to-use'],['🌗','Toggle Light / Dark','tool',()=>toggleTheme()],['🔐','Login / Account','tool',()=>location.href='/account'],['⬆️','Scroll to top','tool',()=>scrollTo({top:0,behavior:'smooth'})]];
+let sel=0,cur=P;
+function draw(){$('#cmdList').innerHTML=cur.map((c,i)=>'<div class="cmd'+(i===sel?' sel':'')+'" data-i="'+i+'"><span>'+c[0]+'</span>'+c[1]+'<small>'+c[2]+'</small></div>').join('')||'<div class="cmd">No command found</div>'}
+function filt(){const q=$('#cmdIn').value.toLowerCase().trim();cur=P.filter(c=>(c[1]+' '+c[2]).toLowerCase().includes(q));sel=0;draw()}
+window.openCmd=()=>{$('#cmdk').classList.add('show');$('#cmdIn').value='';filt();setTimeout(()=>$('#cmdIn').focus(),50)};
+window.closeCmd=()=>$('#cmdk').classList.remove('show');
+function exec(i){const c=cur[i];if(!c)return;closeCmd();c[3]()}
+$('#cmdIn').addEventListener('input',filt);
+$('#cmdList').addEventListener('click',e=>{const d=e.target.closest('.cmd');if(d&&d.dataset.i)exec(+d.dataset.i)});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCmd();return}
+ if(e.key==='Escape'){closeCmd();closeDrawer();return}
+ if(!$('#cmdk').classList.contains('show'))return;
+ if(e.key==='ArrowDown'){sel=(sel+1)%cur.length;draw();e.preventDefault()}
+ if(e.key==='ArrowUp'){sel=(sel-1+cur.length)%cur.length;draw();e.preventDefault()}
+ if(e.key==='Enter')exec(sel)});
+/* scroll progress */
+addEventListener('scroll',()=>{const h=document.documentElement;$('#sprog').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+/* 3D tilt on plan cards */
+$$('.plan-card').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(700px) rotateY('+x*10+'deg) rotateX('+-y*10+'deg) translateY(-4px)'});c.addEventListener('mouseleave',()=>c.style.transform='')});
+/* reveal for new cards */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+$$('.glass,.kpi,.sup .glass').forEach(e=>{e.classList.add('rv');io.observe(e)});
+})();
+</script>
+</body>
+</html>
