@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JXE GLORY — Admin Panel</title>
+<title>OM GLORY PRO — Admin Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -283,6 +283,14 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
   *{transition-duration:.1s!important}
 }
 </style>
+<style>
+html[data-theme="white"] body{background:#f5f7fb!important;color:#111!important}html[data-theme="white"] .card,html[data-theme="white"] .topbar{background:#fff!important;color:#111!important;border-color:#d9e0ea!important}html[data-theme="white"] .card-title,html[data-theme="white"] .intro-title{color:#111!important}html[data-theme="black"] body{background:#000!important}html[data-theme="rainbow"] body{background:linear-gradient(135deg,#090014,#061b2b,#160b24,#071b14)!important}html[data-theme="blue"] body{background:linear-gradient(135deg,#06152d,#092c4d,#07111f)!important}
+</style>
+<style id="om-clean-premium-admin">
+html,body{background:radial-gradient(ellipse at 10% 0%,rgba(49,169,239,.13),transparent 36%),radial-gradient(ellipse at 92% 12%,rgba(155,140,255,.1),transparent 34%),linear-gradient(155deg,#080f1b,#0b1422 58%,#080d17)!important;color:#edf5ff}
+.card,.panel,.section,.admin-card{background:linear-gradient(145deg,rgba(19,34,53,.96),rgba(12,22,36,.98));border-color:rgba(148,180,215,.17);border-radius:15px;box-shadow:0 14px 34px rgba(0,0,0,.2)}
+button,input[type=submit],input[type=button]{border-radius:10px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}button:hover:not(:disabled),input[type=submit]:hover,input[type=button]:hover{border-color:rgba(86,215,242,.4)!important;box-shadow:0 7px 20px rgba(49,169,239,.1)}input,select,textarea{border-radius:9px}
+</style>
 </head>
 <body>
 
@@ -309,14 +317,14 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
     <div class="topbar">
         <div class="tb-left">
             <div class="tb-ic"><img src="../assets/guild-emblem.png?v=2" alt=""></div>
-            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">JXE GLORY • Master Control</div></div>
+            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">OM GLORY PRO • Master Control</div></div>
         </div>
         <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
     </div>
 
-    <div class="admin-intro"><div><div class="intro-kicker">JXE GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
+    <div class="admin-intro"><div><div class="intro-kicker">OM GLORY PRO · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
 
-    <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a></nav>
+    <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#site-control"><i class="fa-solid fa-palette"></i>Site & Payment</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a></nav>
 
     <!-- Master Quick Controls -->
     <div class="adm-bulk-bar">
@@ -336,6 +344,23 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
         <div class="stat-box"><div class="lbl">Live Glory</div><div class="val" id="st-glory">0</div></div>
         <div class="stat-box"><div class="lbl">Coupons</div><div class="val" id="st-coupons">0</div></div>
     </div>
+
+
+        <div class="card section-card" id="site-control">
+          <div class="card-head"><div class="card-ic"><i class="fa-solid fa-palette"></i></div><div class="card-title">Website & Payment Controls</div></div>
+          <div class="card-body">
+            <div class="eng-grid">
+              <div class="field"><label>Guild Launch Fee (INR)</label><input id="site-fee" type="number" min="1" max="5000" step="0.01" value="15"></div>
+              <div class="field"><label>QR Expiry (minutes, 2–30)</label><input id="site-expiry" type="number" min="2" max="30" value="10"></div>
+            </div>
+            <div class="field"><label>Website Theme</label><div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="adm-chip-btn" type="button" onclick="saveSiteTheme('neon')">Neon</button><button class="adm-chip-btn" type="button" onclick="saveSiteTheme('rainbow')">Multiple Colours</button><button class="adm-chip-btn" type="button" onclick="saveSiteTheme('white')">White</button><button class="adm-chip-btn" type="button" onclick="saveSiteTheme('black')">Black</button><button class="adm-chip-btn" type="button" onclick="saveSiteTheme('blue')">Blue</button>
+            </div></div>
+            <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:12px" onclick="saveSiteControls()"><i class="fa-solid fa-floppy-disk"></i> Save Website Controls</button>
+            <div class="info" style="margin-top:10px"><i class="fa-solid fa-shield-halved"></i><div>Gateway API keys remain server-side in environment configuration and are never displayed in this panel. Change them in your hosting environment, not in browser fields.</div></div>
+            <div id="site-msg" class="msg"></div>
+          </div>
+        </div>
 
     <div class="card section-card" id="squads">
         <div class="card-head" style="justify-content:space-between">
@@ -390,7 +415,7 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
                     <div class="field"><label>Match Idle Timeout (sec)</label><input id="eng-idle" type="number" min="8" max="300" value="22"></div>
                     <div class="field"><label>Search Timeout (sec)</label><input id="eng-search" type="number" min="15" max="180" value="45"></div>
                     <div class="field"><label>Token Cache TTL (sec)</label><input id="eng-ttl" type="number" min="300" max="43200" value="21600"></div>
-                    <div class="field" style="grid-column:1/-1"><label>New Match Delay (sec, 0=Instant)</label><input id="eng-delay" type="number" min="0" max="60" step="0.5" value="2"></div>
+                    <div class="field" style="grid-column:1/-1"><label>New Match Delay (sec, 0=Instant)</label><input id="eng-delay" type="number" min="0" max="60" step="0.5" value="6"></div>
                 </div>
                 <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="saveEngineSettings()"><i class="fa-solid fa-check"></i> Apply Settings Live</button>
                 <div id="eng-msg" class="msg"></div>
@@ -620,7 +645,13 @@ async function admTeamDel(gid){
     }catch(e){ toast("Delete failed", "error"); }
 }
 
+
+async function loadSiteControls(){try{const r=await fetch("/api/admin/settings");const d=await r.json();if(!d.ok)return;document.getElementById("site-fee").value=d.launch_fee||15;document.getElementById("site-expiry").value=d.payment_expiry_minutes||10;window.adminSiteTheme=d.theme||"neon";}catch(e){}}
+async function saveSiteControls(theme){const msg=document.getElementById("site-msg");const payload={launch_fee:parseFloat(document.getElementById("site-fee").value||15),payment_expiry_minutes:parseInt(document.getElementById("site-expiry").value||10,10)};if(theme)payload.theme=theme;try{const r=await fetch("/api/admin/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json();if(!d.ok)throw new Error(d.error||"Save failed");msg.className="msg ok";msg.innerText="Website and payment settings saved.";toast("Site settings updated","success");loadSiteControls();}catch(e){msg.className="msg err";msg.innerText=e.message||"Could not save";}}
+function saveSiteTheme(theme){document.documentElement.dataset.theme=theme;saveSiteControls(theme);}
+
 async function loadEngineSettings(){
+    loadSiteControls();
     try{
         const r = await fetch("/api/admin/settings");
         const d = await r.json();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JXE GLORY — Panel</title>
+<title>OM GLORY PRO — Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -687,6 +687,216 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
   .guild-card,.card,.clan-hero,.clan-map-wrap,.glory-chart-card{contain:layout style}
   *{transition-duration:.1s!important}
 }
+
+
+/* Mobile scroll and modal viewport fixes */
+html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+body{height:auto;min-height:100vh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.modal-bg{overflow-y:auto!important;overscroll-behavior:contain;align-items:flex-start!important;padding:calc(16px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))!important;-webkit-overflow-scrolling:touch}
+.modal-bg>.modal{margin:auto 0;max-height:none}
+#om-confirm-bg.active{display:flex!important}
+.om-guide{margin:8px 0 14px;padding:9px;border-radius:12px;background:#0b1110;border:1px solid rgba(42,210,157,.2)}
+.om-guide img{display:block;width:100%;max-height:250px;object-fit:contain;border-radius:8px;background:#090b0b}
+.om-guide p{margin:9px 2px 1px;color:#a9bdb4;font-size:12px;line-height:1.5}
+.om-guide p b{color:#39d9a2}
+.om-payment-page{z-index:1300!important}
+.om-payment-card{width:min(470px,100%);padding:20px!important;background:linear-gradient(155deg,#141d1b,#0b1110)!important;border:1px solid rgba(42,210,157,.32)!important}
+.om-pay-amount{font-size:30px;font-weight:900;color:#eafff6;text-align:center;margin:12px 0 4px}
+.om-pay-amount small{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:#91a99f;text-transform:uppercase;margin-top:2px}
+.om-qr-frame{width:min(260px,100%);aspect-ratio:1;margin:17px auto 12px;display:grid;place-items:center;padding:12px;border-radius:16px;background:#fff;border:1px solid rgba(255,255,255,.25);overflow:hidden}
+.om-qr-frame img{width:100%;height:100%;object-fit:contain}
+.om-qr-placeholder{display:grid;gap:9px;place-items:center;text-align:center;color:#25312c}
+.om-qr-placeholder i{font-size:64px;color:#12865d}
+.om-qr-placeholder b{font-size:14px}.om-qr-placeholder span{font-size:11px;color:#66736c}
+.om-pay-order{text-align:center;font:11px monospace;color:#8ca69a;overflow-wrap:anywhere}
+.om-pay-hint{font-size:12px;line-height:1.55;color:#9fb3aa;text-align:center;margin:12px 0 16px}
+.om-pay-action,.om-check-btn{width:100%;min-height:48px;justify-content:center;border-radius:12px!important}
+.om-check-btn{margin-top:9px;background:rgba(32,201,151,.12)!important;border:1px solid rgba(32,201,151,.35)!important;color:#a8f3d5!important;font-weight:800}
+.om-pay-status{min-height:20px;margin-top:12px;text-align:center;font-size:12px;color:#9fb3aa}
+@media(max-width:480px){.om-payment-card{padding:16px!important}.om-qr-frame{width:min(230px,100%)}}
+
+
+/* ===== ZX OM FF PREMIUM BLACK THEME ===== */
+:root{--zx:#f5c451;--zx2:#c9971c;--zx3:#fff1b8;--bg:#000;--card:#0a0a0a;--line:#1f1a0e;--line2:#3a2f14;--gold:var(--zx);--gold2:var(--zx2);--text:#f4efe2;--dim:#b3a98c;--muted:#7d7457}
+html,body{background:#000!important;color:var(--text)}
+body{background:radial-gradient(900px 420px at 50% -120px,color-mix(in srgb,var(--zx) 10%,transparent),transparent 70%),#000!important}
+.topbar{background:rgba(0,0,0,.92)!important;border-bottom:1px solid color-mix(in srgb,var(--zx) 22%,transparent)!important;backdrop-filter:blur(14px)}
+.card:not(.guild-card),.modal,.tx-row,.squad-bot,.premium-box{background:linear-gradient(145deg,#111 0%,#080808 100%)!important;border:1px solid color-mix(in srgb,var(--zx) 20%,transparent)!important;box-shadow:0 18px 44px rgba(0,0,0,.7),inset 0 1px rgba(255,236,170,.06)!important}
+.nav{background:rgba(0,0,0,.94)!important;border-top:1px solid color-mix(in srgb,var(--zx) 22%,transparent)!important}
+.nav-btn.active{color:var(--zx)!important}
+.tb-brand span,.card-title{color:var(--zx)}
+.menu-btn{width:40px;height:40px;border-radius:12px;border:1px solid color-mix(in srgb,var(--zx) 35%,transparent);background:linear-gradient(145deg,#1a1505,#050505);display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;cursor:pointer;margin-right:10px;padding:0;flex:none}
+.menu-btn i{display:block;width:18px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--zx),var(--zx3));transition:.25s}
+.menu-btn.open i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-btn.open i:nth-child(2){opacity:0}
+.menu-btn.open i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.zx-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.25s;z-index:2000}
+.zx-bg.show{opacity:1;pointer-events:auto}
+.zx-drawer{position:fixed;top:0;left:0;bottom:0;width:min(86vw,340px);background:linear-gradient(180deg,#0d0d0d,#000);border-right:1px solid color-mix(in srgb,var(--zx) 30%,transparent);transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:2001;padding:18px 14px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;box-shadow:20px 0 60px rgba(0,0,0,.9)}
+.zx-drawer.show{transform:none}
+.zx-profile{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--zx) 16%,transparent),rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--zx) 35%,transparent)}
+.zx-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,var(--zx3),var(--zx2));color:#000;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px color-mix(in srgb,var(--zx) 35%,transparent);flex:none}
+.zx-name{font-size:15px;font-weight:900;color:#fff}
+.zx-tag{display:inline-flex;gap:5px;align-items:center;margin-top:4px;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--zx) 14%,transparent);border:1px solid color-mix(in srgb,var(--zx) 35%,transparent);color:var(--zx);font-size:9px;font-weight:900;letter-spacing:1px}
+.zx-label{font-size:9px;letter-spacing:2px;color:#7d7457;font-weight:800;text-transform:uppercase;margin:2px 4px -4px}
+.zx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zx-tile{aspect-ratio:1/.9;border-radius:16px;border:1px solid color-mix(in srgb,var(--zx) 22%,transparent);background:linear-gradient(145deg,#161616,#070707);color:#f4efe2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:800;cursor:pointer;transition:.2s;font-family:inherit}
+.zx-tile i{font-size:20px;color:var(--zx)}
+.zx-tile:active,.zx-tile:hover{transform:translateY(-2px);border-color:var(--zx);box-shadow:0 8px 24px color-mix(in srgb,var(--zx) 15%,transparent)}
+.zx-tile.danger i{color:#ff647c}
+.zx-credit{margin-top:auto;text-align:center;padding:14px 10px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--zx) 30%,transparent);font-size:10px;letter-spacing:2px;font-weight:900;color:#b3a98c}
+.zx-credit b{display:block;margin-top:3px;font-size:13px;background:linear-gradient(90deg,var(--zx2),var(--zx3),var(--zx2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.zx-foot{text-align:center;padding:22px 10px 90px;font-size:10px;letter-spacing:2px;color:#7d7457;font-weight:800}
+.zx-foot b{color:var(--zx)}
+
+.zx-clock{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:14px;background:#0b0b0b;border:1px solid var(--line2);font-size:11px;font-weight:800;color:var(--dim)}
+.zx-clock b{color:var(--zx);font-size:15px;letter-spacing:1px}
+.zx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zx-stat{padding:10px 4px;border-radius:12px;text-align:center;background:#0b0b0b;border:1px solid var(--line2);font-size:8px;letter-spacing:1px;color:var(--muted);font-weight:800}
+.zx-stat b{display:block;font-size:11px;color:var(--zx);margin-top:3px;letter-spacing:0}
+.zx-colors{display:flex;gap:10px;justify-content:center;padding:4px 0}
+.zx-dot{width:30px;height:30px;border-radius:50%;border:2px solid #222;cursor:pointer;padding:0}
+.zx-dot.on{border-color:#fff;box-shadow:0 0 14px currentColor}
+.zx-top{position:fixed;right:14px;bottom:84px;width:44px;height:44px;border-radius:50%;border:1px solid var(--zx);background:#000;color:var(--zx);font-size:16px;z-index:900;display:none;cursor:pointer;box-shadow:0 0 20px color-mix(in srgb,var(--zx) 30%,transparent)}
+.zx-tile{position:relative;overflow:hidden}
+.zx-tile:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,color-mix(in srgb,var(--zx) 14%,transparent),transparent 60%);transform:translateX(-100%);transition:.6s}
+.zx-tile:hover:after{transform:translateX(100%)}
+.zx-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000;border:1px solid var(--zx);color:var(--zx);padding:9px 16px;border-radius:99px;font-size:11px;font-weight:800;z-index:3000;opacity:0;transition:.3s;pointer-events:none}
+.zx-toast.show{opacity:1}
+.tb-brand{text-shadow:0 0 18px color-mix(in srgb,var(--zx) 40%,transparent)}
+
+/* ===== v3 compact + styles ===== */
+.zx-drawer{gap:11px;padding:14px 12px;width:min(84vw,320px)}
+.zx-profile{position:relative;padding:12px;border-radius:16px}
+.zx-pi{flex:1;min-width:0}
+.zx-av{width:46px;height:46px;font-size:18px}
+.zx-x{width:28px;height:28px;border-radius:9px;border:1px solid var(--line2);background:#0b0b0b;color:var(--dim);font-size:12px;cursor:pointer;align-self:flex-start;padding:0}
+.zx-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+.zx-tile{aspect-ratio:auto;height:62px;border-radius:12px;gap:4px;font-size:9px;letter-spacing:.3px;font-weight:800;color:#e9e3d0}
+.zx-tile .em{font-size:19px;line-height:1;filter:saturate(1.1)}
+.zx-tile:active{transform:scale(.95)}
+.zx-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:12px;background:#0b0b0b;border:1px solid var(--line2)}
+.zx-seg button{border:0;background:transparent;color:var(--dim);font-size:10px;font-weight:800;padding:8px 0;border-radius:9px;cursor:pointer;font-family:inherit}
+.zx-seg button.on{background:linear-gradient(135deg,var(--zx),var(--zx2));color:#000}
+.zx-logout{width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,100,124,.4);background:rgba(255,100,124,.08);color:#ff8497;font-weight:900;font-size:11px;letter-spacing:1px;cursor:pointer;font-family:inherit}
+.zx-dot{width:26px;height:26px}
+.zx-stat{font-size:7.5px}
+.zx-credit{margin-top:4px;padding:10px;font-size:9px}
+body.zx-glass .card:not(.guild-card),body.zx-glass .modal{background:rgba(255,255,255,.045)!important;backdrop-filter:blur(16px);border-color:rgba(255,255,255,.12)!important}
+body.zx-neon .card:not(.guild-card),body.zx-neon .modal{border-color:var(--zx)!important;box-shadow:0 0 22px color-mix(in srgb,var(--zx) 28%,transparent),inset 0 0 20px color-mix(in srgb,var(--zx) 6%,transparent)!important}
+.topbar{box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.card-title{letter-spacing:.4px}
+</style>
+
+<style id="om-mobile-touch-scroll-fix">
+/* Android WebView: keep the document as the natural vertical scroll surface. */
+@media (max-width: 768px) {
+  html {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  body {
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    position: relative !important;
+    touch-action: pan-y pinch-zoom !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+  .tab-page {
+    height: auto !important;
+    min-height: 1px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    touch-action: pan-y pinch-zoom !important;
+    padding-bottom: 12px !important;
+  }
+  .nav {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 200 !important;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    touch-action: manipulation !important;
+  }
+}
+</style>
+<style id="om-final-android-page-scroll-fix">
+/* Final Android Chrome/WebView fix: allow the full document to grow and scroll. */
+@media (max-width: 768px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior-y: auto !important;
+  }
+  html { overflow-x: hidden !important; overflow-y: auto !important; }
+  body {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y pinch-zoom !important;
+    padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important;
+  }
+  .shell {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    contain: none !important;
+    transform: none !important;
+    padding-bottom: calc(130px + env(safe-area-inset-bottom)) !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  .tab-page, .tab-page.active {
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    overflow: visible !important; contain: none !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  .topbar { position: sticky !important; top: 0 !important; }
+  .nav { position: fixed !important; bottom: 0 !important; z-index: 999 !important; }
+}
+</style>
+<style>html[data-theme="white"] body{background:#f5f7fb!important;color:#111!important}html[data-theme="white"] .card,html[data-theme="white"] .topbar{background:#fff!important;color:#111!important;border-color:#d9e0ea!important}html[data-theme="white"] .card-title{color:#111!important}html[data-theme="black"] body{background:#000!important}html[data-theme="rainbow"] body{background:linear-gradient(135deg,#090014,#061b2b,#160b24,#071b14)!important}html[data-theme="blue"] body{background:linear-gradient(135deg,#06152d,#092c4d,#07111f)!important}</style>
+<style id="om-glory-premium-refresh">
+:root{--om-accent:#45d7ff;--om-accent2:#9b7bff;--om-glow:rgba(69,215,255,.20)}
+.om-hero-strip{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 14px 10px;padding:15px 17px;border:1px solid rgba(69,215,255,.24);border-radius:16px;background:linear-gradient(112deg,rgba(10,30,48,.96),rgba(31,18,54,.92) 55%,rgba(12,43,39,.92));box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.om-hero-strip:before{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:15%;top:-145px;border-radius:50%;background:rgba(69,215,255,.18);filter:blur(28px)}
+.om-hero-kicker{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#8eeaff}.om-hero-title{font-size:clamp(19px,4vw,29px);line-height:1.15;font-weight:950;letter-spacing:.5px;color:#fff;margin:5px 0}.om-hero-title span{background:linear-gradient(90deg,#45d7ff,#b18aff,#ff7cc8);-webkit-background-clip:text;background-clip:text;color:transparent}.om-hero-sub{font-size:10.5px;color:#c4d5e5}.om-hero-proof{display:grid;gap:4px;text-align:right;flex-shrink:0}.om-hero-proof span{font-size:10px;font-weight:900;color:#a7f3d0}.om-hero-proof small{font-size:9px;color:#a8b8c9}
+.om-ad-slot{margin:0 14px 12px;min-height:64px;padding:10px 14px;border:1px dashed rgba(160,174,192,.3);border-radius:12px;background:linear-gradient(100deg,rgba(255,255,255,.035),rgba(69,215,255,.045),rgba(155,123,255,.04));display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;text-align:center}.om-ad-slot span{font-size:8px;font-weight:900;letter-spacing:1px;color:#8a9bad;border:1px solid rgba(160,174,192,.25);padding:3px 6px;border-radius:5px}.om-ad-slot strong{font-size:11px;color:#e8f4ff}.om-ad-slot small{font-size:9px;color:#8ea2b5}
+/* Compact, premium controls with subtle multi-colour accents */
+button,.btn,.launch-btn,.sq-chip,.sq-mini-btn,.ref,.zx-tile,.ftab{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease}
+button:not(:disabled):hover,.btn:hover,.launch-btn:hover{filter:brightness(1.08);box-shadow:0 5px 18px rgba(69,215,255,.12)}
+button:not(:disabled):active,.btn:active,.launch-btn:active{transform:translateY(1px) scale(.985)}
+.launch-btn{border:1px solid rgba(69,215,255,.35)!important;background:linear-gradient(110deg,#18a8c9,#6652c9 58%,#a34f9a)!important;color:#fff!important;border-radius:12px!important;min-height:43px!important;font-weight:850!important;letter-spacing:.15px;box-shadow:0 7px 20px rgba(56,119,210,.18)!important}
+.ref,.sq-mini-btn{border-radius:9px!important;border:1px solid rgba(69,215,255,.22)!important;background:linear-gradient(120deg,rgba(69,215,255,.09),rgba(155,123,255,.11))!important;color:#dff8ff!important;padding:7px 10px!important;font-size:10px!important;font-weight:800!important}
+.sq-chip,.ftab{border-radius:8px!important;font-size:10px!important;font-weight:800!important;padding:6px 10px!important}
+.zx-tile{border-radius:11px!important;border:1px solid rgba(155,123,255,.16)!important;background:linear-gradient(145deg,rgba(69,215,255,.055),rgba(155,123,255,.07))!important}
+@media(max-width:600px){.om-hero-strip{margin:9px 9px 8px;padding:12px;align-items:flex-start;flex-direction:column}.om-hero-proof{text-align:left}.om-ad-slot{margin:0 9px 10px;min-height:56px}.om-hero-sub{max-width:32ch}}
+
+</style>
+
+<style id="om-clean-premium-dashboard">
+html,body{background:radial-gradient(ellipse at 10% 0%,rgba(49,169,239,.13),transparent 35%),radial-gradient(ellipse at 90% 10%,rgba(155,140,255,.10),transparent 34%),linear-gradient(155deg,#080f1b,#0b1422 58%,#080d17)!important;color:#edf5ff}
+.topbar{background:rgba(8,15,27,.9);border-color:rgba(148,180,215,.15)}.tb-logo,.tb-avatar{background:linear-gradient(135deg,#62dff2,#8e9bff);box-shadow:0 7px 20px rgba(49,169,239,.16)}.tb-brand span{color:#65d9f2}
+.card,.guild-card{background:linear-gradient(145deg,rgba(19,34,53,.96),rgba(12,22,36,.98));border-color:rgba(148,180,215,.17);box-shadow:0 14px 34px rgba(0,0,0,.22)}.card-title,.gc-name{color:#edf5ff}.card-ic{background:rgba(86,215,242,.1);color:#69d9f2}.field input,.field select{background:#0b1727;border-color:rgba(148,180,215,.2);color:#edf5ff}.field input:focus,.field select:focus{border-color:#64d9f2;box-shadow:0 0 0 3px rgba(86,215,242,.1)}.launch-btn,.btn-gold,.lg-btn{background:linear-gradient(110deg,#61d9ee,#899bff)!important;color:#071321!important;box-shadow:0 9px 24px rgba(49,169,239,.16)}
+.notice{background:rgba(36,42,67,.5);border-color:rgba(155,140,255,.2);color:#cbd5ef}.cost-line,.gh-r .ref,.avatar-menu{background:#0b1727;border-color:rgba(148,180,215,.18)}.gc-stats{border-color:rgba(148,180,215,.15)}
+button{border-radius:10px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}button:hover:not(:disabled){border-color:rgba(86,215,242,.4)!important;box-shadow:0 7px 20px rgba(49,169,239,.1)}
 </style>
 </head>
 <body>
@@ -694,12 +904,12 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
 <!-- Topbar -->
 <div class="topbar">
     <div class="tb-left">
+        <button class="menu-btn" id="zx-menu-btn" onclick="zxToggle()" aria-label="Menu"><i></i><i></i><i></i></button>
         <div class="tb-logo"><img src="../assets/guild-emblem.png?v=3" alt=""></div>
-        <div class="tb-brand">JXE<span> GLORY</span></div>
+        <div class="tb-brand">OM<span> GLORY</span></div>
         <div class="tb-pill pro-badge" aria-label="PRO badge"><i class="fa-solid fa-crown pro-mark" aria-hidden="true"></i><span>PRO</span></div>
     </div>
     <div class="tb-right">
-        <div class="tb-pill"><i class="fa-solid fa-coins"></i><span id="credits-value">0</span> credits</div>
         <button class="tb-avatar" id="tb-avatar" onclick="toggleAvatarMenu()">U</button>
     </div>
 </div>
@@ -710,20 +920,67 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
     <button class="danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
 </div>
 
+
+<div class="zx-bg" id="zx-bg" onclick="zxToggle(false)"></div>
+<aside class="zx-drawer" id="zx-drawer">
+  <div class="zx-profile">
+    <div class="zx-av" id="zx-av">U</div>
+    <div class="zx-pi"><div class="zx-name" id="zx-name">@user</div><div class="zx-tag">👑 PREMIUM</div></div>
+    <button class="zx-x" onclick="zxToggle(false)" aria-label="Close">✕</button>
+  </div>
+  <div class="zx-clock"><span id="zx-date">--</span><b id="zx-time">--:--</b></div>
+  <div class="zx-stats"><div class="zx-stat">💎 PLAN<b>PREMIUM</b></div><div class="zx-stat">🟢 STATUS<b>ACTIVE</b></div><div class="zx-stat">🎨 THEME<b id="zx-th">GOLD</b></div></div>
+  <div class="zx-label">⚡ Quick Menu</div>
+  <div class="zx-grid">
+    <button class="zx-tile " onclick="zxGo('home')"><span class="em">🏠</span>Home</button>
+    <button class="zx-tile " onclick="zxGo('history')"><span class="em">🕘</span>History</button>
+    <button class="zx-tile " onclick="zxGo('account')"><span class="em">👤</span>Account</button>
+    <button class="zx-tile " onclick="zxGo('home');window.scrollTo(0,0)"><span class="em">🚀</span>Launch</button>
+    <button class="zx-tile " onclick="zxCopy()"><span class="em">📋</span>Copy ID</button>
+    <button class="zx-tile " onclick="zxShare()"><span class="em">🔗</span>Share</button>
+    <button class="zx-tile " onclick="location.reload()"><span class="em">🔄</span>Refresh</button>
+    <button class="zx-tile " onclick="zxFull()"><span class="em">⛶</span>Full</button>
+    <button class="zx-tile " onclick="zxToggle(false);window.scrollTo({top:0,behavior:'smooth'})"><span class="em">⬆️</span>Top</button>
+    <button class="zx-tile " onclick="zxZoom(.05)"><span class="em">🔠</span>Text +</button>
+    <button class="zx-tile " onclick="zxZoom(-.05)"><span class="em">🔡</span>Text −</button>
+    <button class="zx-tile " onclick="zxStyle()"><span class="em">✨</span>Style</button>
+    <button class="zx-tile " onclick="zxHaptic()"><span class="em">📳</span>Haptic</button>
+    <button class="zx-tile " onclick="zxNotice()"><span class="em">🔔</span>Notice</button>
+    <button class="zx-tile " onclick="zxReset()"><span class="em">♻️</span>Reset</button>
+  </div>
+  <div class="zx-label">🎨 UI Theme</div>
+  <div class="zx-colors">
+    <button class="zx-dot on" style="background:#f5c451;color:#f5c451" onclick="zxColor(this,'#f5c451','#c9971c','#fff1b8','GOLD')"></button>
+    <button class="zx-dot" style="background:#38d9c5;color:#38d9c5" onclick="zxColor(this,'#38d9c5','#1a9d8e','#c8fff7','CYAN')"></button>
+    <button class="zx-dot" style="background:#ff4d6d;color:#ff4d6d" onclick="zxColor(this,'#ff4d6d','#b3203d','#ffc2cd','RED')"></button>
+    <button class="zx-dot" style="background:#a678ff;color:#a678ff" onclick="zxColor(this,'#a678ff','#6b3fd1','#e4d4ff','PURPLE')"></button>
+    <button class="zx-dot" style="background:#44e0a0;color:#44e0a0" onclick="zxColor(this,'#44e0a0','#1f9a6b','#c9ffe6','GREEN')"></button>
+    <button class="zx-dot" style="background:#ff9f43;color:#ff9f43" onclick="zxColor(this,'#ff9f43','#c96a0a','#ffe0b8','ORANGE')"></button>
+  </div>
+  <div class="zx-label">🖼️ Card Style</div>
+  <div class="zx-seg" id="zx-seg">
+    <button data-s="solid" class="on" onclick="zxStyle('solid')">Solid</button>
+    <button data-s="glass" onclick="zxStyle('glass')">Glass</button>
+    <button data-s="neon" onclick="zxStyle('neon')">Neon</button>
+  </div>
+  <button class="zx-logout" onclick="logout()">🚪 Logout</button>
+  <div class="zx-credit">CREATED BY<b>ZX OM FF</b></div>
+</aside>
+
 <div class="shell">
 
     <!-- HOME -->
     <div class="tab-page active" id="page-home">
-        <div class="buy-banner" onclick="openBuyCredits()">
-            <div class="bb-left">
-                <div class="bb-ic"><i class="fa-solid fa-cart-shopping"></i></div>
-                <div>
-                    <div class="bb-title">Buy Credits</div>
-                    <div class="bb-sub"><span><b>Basic</b> $1.00</span><span><b>Premium</b> $20.00</span></div>
-                </div>
-            </div>
-            <i class="fa-solid fa-chevron-down bb-arrow"></i>
-        </div>
+<!-- OM GLORY premium intro + responsive ad placement -->
+<section class="om-hero-strip" aria-label="OM Glory overview">
+  <div class="om-hero-copy">
+    <div class="om-hero-kicker">⚡ OM GLORY · PREMIUM GUILD CONTROL</div>
+    <div class="om-hero-title">30K–40K <span>GLORY</span> TRACKING </span>OB56</div>
+    <div class="om-hero-sub">🎯 Smart guild activity · Live squad overview · Simple, fast contro OB56</div>
+  </div>
+  <div class="om-hero-proof"><span>🛡️ TRUST-FIRST EXPERIENCE</span><small>Built for focused guild management OB56</small></div>
+</section>
+
 
         <div class="card">
             <div class="card-head"><div class="card-ic"><i class="fa-solid fa-bolt"></i></div><div class="card-title">Launch New Guild</div></div>
@@ -744,7 +1001,7 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
                         <option value="NA">NA - North America</option>
                     </select></div>
                 <div class="field"><label><i class="fa-solid fa-users"></i>Clan ID</label>
-                    <input id="g-clan" type="text" placeholder="Enter guild ID (e.g. 3101807266)" inputmode="numeric"></div>
+                    <input id="g-clan" type="text" placeholder="Enter guild ID (e.g. 3101807266)" inputmode="numeric" autocomplete="off" maxlength="15" pattern="[0-9]{5,15}"></div>
                 <div class="field"><label><i class="fa-solid fa-robot"></i>Squad Size</label>
                     <select id="g-count">
                         <option value="1">1 Bot</option>
@@ -756,11 +1013,11 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
 
             <div class="launch-footer">
                 <div class="lf-note"><i class="fa-solid fa-shield-halved"></i><span>Isolated 4-bot squads run independently in parallel.</span></div>
-                <div class="lf-cost">Cost: <span id="g-cost">4 credits</span></div>
+                <div class="lf-cost">Launch fee: <span id="g-cost">₹<span id="launch-fee-label">15</span> INR</span></div>
             </div>
 
             <button class="launch-btn" id="launch-btn" onclick="launchGroup()">
-                <i class="fa-solid fa-bolt"></i><span id="launch-text">Insufficient Credits</span>
+                <i class="fa-solid fa-bolt"></i><span id="launch-text">Confirm Launch · ₹<span id="launch-fee-button">15</span></span>
             </button>
         </div>
 
@@ -795,20 +1052,6 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
             </div>
         </div>
     </div>
-
-    <!-- COUPONS -->
-    <div class="tab-page" id="page-coupons">
-        <div class="card">
-            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div>
-                <div class="card-title">Redeem Coupon</div></div>
-            <div class="field" style="margin-bottom:12px"><label>Coupon Code</label>
-                <input id="coupon-input" type="text" placeholder="JXE-XXXXXXXX" style="text-transform:uppercase"></div>
-            <button class="launch-btn" onclick="redeemCoupon()" style="background:linear-gradient(90deg,#ca8a04,#eab308);color:#000">
-                <i class="fa-solid fa-check"></i> Redeem Code</button>
-            <div id="redeem-msg" class="msg"></div>
-        </div>
-    </div>
-
     <!-- HISTORY -->
     <div class="tab-page" id="page-history">
         <div class="card">
@@ -826,11 +1069,6 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
             <div class="tx-row">
                 <div class="tx-ic in"><i class="fa-solid fa-user"></i></div>
                 <div class="tx-info"><div class="tx-title" id="acc-username">username</div><div class="tx-time">Logged in</div></div>
-            </div>
-            <div class="tx-row">
-                <div class="tx-ic out"><i class="fa-solid fa-coins"></i></div>
-                <div class="tx-info"><div class="tx-title">Credits Balance</div><div class="tx-time">1 credit = 1 bot</div></div>
-                <div class="tx-amt out" id="acc-credits">0</div>
             </div>
         </div>
 
@@ -854,10 +1092,53 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
 <!-- Bottom nav — no Transfer -->
 <nav class="nav">
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home',this)"><i class="fa-solid fa-house"></i>Home</button>
-    <button class="nav-btn" data-tab="coupons" onclick="switchTab('coupons',this)"><i class="fa-solid fa-ticket"></i>Coupons</button>
+    
     <button class="nav-btn" data-tab="history" onclick="switchTab('history',this)"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
     <button class="nav-btn" data-tab="account" onclick="switchTab('account',this)"><i class="fa-solid fa-user-gear"></i>Account</button>
 </nav>
+
+<!-- OM GLORY PRO Confirm Launch + Payment -->
+<div class="modal-bg" id="om-confirm-bg" style="z-index:1200">
+  <div class="modal" style="max-width:520px;width:calc(100% - 28px);padding:22px;background:#111713;border:1px solid rgba(42,210,157,.35)">
+    <div class="modal-head"><h3 style="color:#eafff6"><i class="fa-solid fa-circle-check" style="color:#20c997"></i> Confirm Launch</h3>
+      <button class="modal-close" type="button" onclick="closeOmConfirm()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="om-guide">
+      <img src="/assets/confirm-launch.png" alt="Guild setup guide: configure settings and allow bots">
+      <p><b>Before launch:</b> Open your guild settings, complete the configuration, then allow the required bots.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px">
+      <div style="background:#171e22;border:1px solid #26353b;border-radius:12px;padding:12px"><div style="color:#80b9aa;font-size:12px">Region</div><b id="om-confirm-region">—</b></div>
+      <div style="background:#171e22;border:1px solid #26353b;border-radius:12px;padding:12px"><div style="color:#80b9aa;font-size:12px">Guild ID</div><b id="om-confirm-guild">—</b></div>
+    </div>
+    <div style="background:#080d0c;border:1px solid #26352e;border-radius:14px;padding:15px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="color:#a8b8b1">Service</span><b>New Guild Launch</b></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:#a8b8b1">Total payment</span><b style="color:#39d9a2;font-size:20px">₹<span id="confirm-fee">15.00</span> INR</b></div>
+    </div>
+    <div id="om-payment-status" style="font-size:13px;color:#9bb6aa;margin-bottom:14px">Review your guild details. Payment is required before launch.</div>
+    <button id="om-proceed-btn" type="button" class="launch-btn" style="width:100%;justify-content:center" onclick="proceedGuildPayment()">Proceed · Pay ₹<span id="proceed-fee">15</span></button>
+    <button type="button" onclick="closeOmConfirm()" style="width:100%;margin-top:9px;padding:13px;border-radius:13px;background:transparent;border:1px solid #29342f;color:#aebbb5">Cancel</button>
+  </div>
+</div>
+
+<!-- Secure payment page -->
+<div class="modal-bg om-payment-page" id="om-payment-page" role="dialog" aria-modal="true" aria-labelledby="om-pay-title">
+  <section class="modal om-payment-card">
+    <div class="modal-head">
+      <h3 id="om-pay-title"><i class="fa-solid fa-qrcode"></i> Complete Payment</h3>
+      <button class="modal-close" type="button" onclick="closeOmPaymentPage()" aria-label="Close payment page"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="om-pay-amount" id="om-pay-amount">₹15.00 <small>INR · Guild launch</small></div>
+    <div id="om-pay-countdown" style="text-align:center;color:#f4d77b;font-size:13px;font-weight:800;margin:8px 0 12px">Expires in 10:00</div>
+    <div class="om-qr-frame" id="om-qr-frame">
+      <div class="om-qr-placeholder"><i class="fa-solid fa-qrcode"></i><b>Secure payment QR</b><span>Loading QR from payment provider…</span></div>
+    </div>
+    <div class="om-pay-order" id="om-pay-order">Order: —</div>
+    <p class="om-pay-hint" id="om-pay-hint">Tap Choose UPI App to open an installed UPI app, or scan this QR. Pay the exact amount shown.</p>
+    <button type="button" class="launch-btn om-pay-action" id="om-open-upi" onclick="openOmCheckout()"><i class="fa-solid fa-mobile-screen-button"></i> Choose UPI App</button>
+    <button type="button" class="om-check-btn" id="om-check-payment" onclick="checkOmPayment()"><i class="fa-solid fa-circle-check"></i> Check Payment</button>
+    <div class="om-pay-status" id="om-pay-status" role="status">Waiting for payment…</div>
+  </section>
+</div>
 
 <!-- Squad Info Modal -->
 <div class="modal-bg" id="squad-modal">
@@ -960,10 +1241,16 @@ function escAttr(s){return esc(s);}
 
 function toast(msg, type="info"){
     const w = document.getElementById("toast-wrap");
+    if(!w) return;
+    // Replace an identical visible notice instead of stacking repeated errors.
+    const key = type + "|" + String(msg);
+    const existing = Array.from(w.children).find(el => el.dataset.toastKey === key);
+    if(existing){ existing.remove(); }
     const t = document.createElement("div");
-    t.className = "toast " + type; t.innerText = msg;
+    t.className = "toast " + type; t.innerText = msg; t.dataset.toastKey = key;
     w.appendChild(t);
-    setTimeout(()=>{t.style.opacity="0";setTimeout(()=>t.remove(),300)},3000);
+    while(w.children.length > 3) w.firstElementChild.remove();
+    setTimeout(()=>{if(t.isConnected){t.style.opacity="0";setTimeout(()=>t.remove(),300)}},3000);
 }
 
 function switchTab(name, btn){
@@ -982,31 +1269,24 @@ async function loadMe(){
         const d = await r.json();
         if(!d.ok){ location.href = "/"; return; }
         me = d;
-        document.getElementById("credits-value").innerText = d.credits;
         const initial = (d.username || "U")[0].toUpperCase();
         document.getElementById("tb-avatar").innerText = initial;
         document.getElementById("acc-username").innerText = d.username;
-        document.getElementById("acc-credits").innerText = d.credits;
         document.getElementById("avatar-uname").innerText = "@" + d.username;
         updateLaunchButton();
     }catch(e){ location.href = "/"; }
 }
 
 function updateLaunchButton(){
-    const count = parseInt(document.getElementById("g-count").value, 10) || 1;
-    document.getElementById("g-cost").innerText = count + " credit" + (count > 1 ? "s" : "");
+    const feeLabel = document.getElementById("launch-fee-label");
+    if(feeLabel && !feeLabel.textContent.trim()) feeLabel.textContent = "15";
     const btn = document.getElementById("launch-btn");
     const txt = document.getElementById("launch-text");
     if(btn.dataset.loading === "true") return;
-    if(me.credits >= count){
-        btn.disabled = false;
-        btn.classList.remove("insufficient");
-        txt.innerText = "Launch Guild";
-    } else {
-        btn.disabled = true;
-        btn.classList.add("insufficient");
-        txt.innerText = "Insufficient Credits (Need " + count + ", Have " + me.credits + ")";
-    }
+    btn.disabled = false;
+    btn.classList.remove("insufficient");
+    const feeButton = document.getElementById("launch-fee-button");
+    if(feeButton && !feeButton.textContent.trim()) feeButton.textContent = "15";
 }
 
 let _loadingBots = false;
@@ -1368,7 +1648,7 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
     const clanName = cInfo.clan_name || first.clan_name || ("Guild " + cid);
     const region = String(cInfo.region || first.region || "BD").toUpperCase();
     const lv = Number(cInfo.level || 1);
-    const slogan = cInfo.slogan || "JXE Automated Glory Squad";
+    const slogan = cInfo.slogan || "OM Glory Automated Squad";
     const membersNum = Number(cInfo.member_count || 0);
     const capacity = Number(cInfo.capacity || 55);
     const captainUid = cInfo.captain_uid ? String(cInfo.captain_uid) : "—";
@@ -1951,7 +2231,7 @@ async function copySquadValue(button){
 
 function downloadSquadInfo(){
     if(!currentSquadExport||!currentSquadExport.bots.length){toast("No squad data to download","error");return;}
-    const lines=["JXE GLORY — SQUAD INFO","Guild ID: "+currentSquadExport.clanId,"",...currentSquadExport.bots.flatMap((bot,index)=>[
+    const lines=["OM GLORY PRO — SQUAD INFO","Guild ID: "+currentSquadExport.clanId,"",...currentSquadExport.bots.flatMap((bot,index)=>[
         "BOT "+(index+1),
         "Name: "+bot.nickname,
         "Level: "+bot.level,
@@ -2007,81 +2287,137 @@ function _renderLaunchProgress(meta, fallbackTotal){
     document.getElementById("lm-live-msg").innerText = stageText;
 }
 
+let omPendingOrderId = "";
+let omPaymentPoll = null;
+let omExpiryTimer = null;
+let omExpiryRemaining = 600;
+let omLaunchData = null;
+function closeOmConfirm(){
+    const bg=document.getElementById("om-confirm-bg");
+    if(bg) bg.classList.remove("active");
+}
+function closeOmPaymentPage(){
+    const page=document.getElementById("om-payment-page");
+    if(page) page.classList.remove("active");
+    if(omPaymentPoll){clearInterval(omPaymentPoll);omPaymentPoll=null;}
+}
 async function launchGroup(){
-    const clan = document.getElementById("g-clan").value.trim();
-    const count = parseInt(document.getElementById("g-count").value, 10);
-    const region = document.getElementById("g-region").value;
-    if(!clan){ toast("Enter Clan ID", "error"); return; }
-    if(me.credits < count){ toast("Not enough credits", "error"); return; }
-
-    const launchButton = document.getElementById("launch-btn");
-    launchButton.dataset.loading = "true";
-    launchButton.disabled = true;
-    launchButton.querySelector("i").className = "fa-solid fa-spinner";
-    document.getElementById("launch-text").innerText = "Starting…";
-
-    document.getElementById("lm-region").innerText = region;
-    document.getElementById("lm-clan").innerText = clan;
-    document.getElementById("lm-cost").innerText = count + " credit" + (count > 1 ? "s" : "");
-    document.getElementById("lm-foot-btn").innerText = "Launching...";
-    _renderLaunchProgress({step: 1, done: 0, total: count, stage_text: `Connecting to ${region} guest server...`}, count);
-
-    const premiumLoad = document.getElementById("premium-load");
-    premiumLoad.classList.add("active");
-    premiumLoad.setAttribute("aria-hidden", "false");
-
-    _launchStartedAt = Date.now();
-    if(_launchTimerInt) clearInterval(_launchTimerInt);
-    _launchTimerInt = setInterval(()=>{
-        const sec = Math.max(0, Math.floor((Date.now() - _launchStartedAt) / 1000));
-        const m = Math.floor(sec / 60), s = String(sec % 60).padStart(2, "0");
-        const el = document.getElementById("lm-elapsed");
-        if(el) el.innerText = `${m}:${s}`;
-    }, 500);
-
+    const clan=document.getElementById("g-clan").value.trim();
+    const count=parseInt(document.getElementById("g-count").value,10);
+    const region=document.getElementById("g-region").value;
+    if(!clan){toast("Enter Guild ID","error");return;}
+    if(!/^\d{5,15}$/.test(clan)){toast("Enter a valid numeric Guild ID (5–15 digits)","error");return;}
+    omLaunchData={guild_id:clan,count,region};
+    document.getElementById("om-confirm-region").innerText=region;
+    document.getElementById("om-confirm-guild").innerText=clan;
+    document.getElementById("om-payment-status").innerText="Review your guild details. Payment is required before launch.";
+    const btn=document.getElementById("om-proceed-btn");btn.disabled=false;btn.innerText="Proceed · Pay ₹15";btn.onclick=proceedGuildPayment;
+    document.getElementById("om-confirm-bg").classList.add("active");
+}
+async function proceedGuildPayment(){
+    if(!omLaunchData)return;
+    const btn=document.getElementById("om-proceed-btn");
+    const status=document.getElementById("om-payment-status");
+    if(!btn || !status){ toast("Payment dialog is incomplete. Reload the page and try again.","error"); return; }
+    btn.disabled=true;btn.innerText="Creating secure payment…";
     try{
-        const r = await fetch("/api/user/start_guild", {
-            method:"POST", headers:{"Content-Type":"application/json"},
-            body: JSON.stringify({guild_id: clan, count, region})
-        });
-        const d = await r.json();
-        if(!d.ok){
-            toast(d.error || "Failed", "error");
-            closeLaunchModal();
-            return;
+        const r=await fetch("/api/user/create_guild_payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(omLaunchData)});
+        const d=await r.json();
+        if(!d.ok)throw new Error(d.error||"Could not create payment");
+        if(!d.checkout_url)throw new Error("Payment checkout URL was not provided.");
+        omPendingOrderId=d.order_id;
+        const fee=Number(d.amount||15).toFixed(2);
+        const amountEl=document.getElementById("om-pay-amount");
+        const hintEl=document.getElementById("om-pay-hint");
+        if(!amountEl || !hintEl) throw new Error("Payment dialog is missing required fields. Please reload the page.");
+        amountEl.innerHTML="₹"+fee+" <small>INR · Guild launch</small>";
+        hintEl.innerText="Tap Choose UPI App to open an installed UPI app, or scan this QR. Pay exactly ₹"+fee+".";
+        if(omExpiryTimer)clearInterval(omExpiryTimer);
+        omExpiryRemaining=Math.max(1,Number(d.expires_in_seconds||600));
+        const tickExpiry=()=>{const el=document.getElementById("om-pay-countdown");if(!el)return;const m=Math.floor(omExpiryRemaining/60),sec=omExpiryRemaining%60;el.innerText=omExpiryRemaining>0?`Expires in ${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`:"Payment expired · Create a new order";if(omExpiryRemaining<=0){clearInterval(omExpiryTimer);if(omPaymentPoll){clearInterval(omPaymentPoll);omPaymentPoll=null;}document.getElementById("om-open-upi").disabled=true;document.getElementById("om-check-payment").disabled=true;}omExpiryRemaining--;};tickExpiry();omExpiryTimer=setInterval(tickExpiry,1000);
+        window.omCheckoutUrl=d.checkout_url;
+        window.omUpiIntentUrl=String(d.upi_intent_url||"");
+        document.getElementById("om-pay-order").innerText="Order: "+omPendingOrderId;
+        const qr=document.getElementById("om-qr-frame");
+        const qrUrl=String(d.qr_url||"");
+        if(qrUrl && /^https:\/\//i.test(qrUrl)){
+            qr.innerHTML='<img src="'+esc(qrUrl)+'" alt="Payment QR code">';
+        }else{
+            qr.innerHTML='<div class="om-qr-placeholder"><i class="fa-solid fa-qrcode"></i><b>Scan using a UPI app</b><span>Use the secure payment QR from the gateway if one is available.</span></div>';
         }
-        toast("Guild launching...", "success");
-        me.credits = d.credits_left;
-        document.getElementById("credits-value").innerText = d.credits_left;
-        await loadMe();
-
-        let finished = false;
-        const pollOnce = async () => {
-            if(finished) return;
-            try{
-                const pr = await fetch("/api/progress");
-                const pd = await pr.json();
-                _renderLaunchProgress(pd.create_meta || {}, count);
-                if(!pd.creating && (Date.now() - _launchStartedAt) > 1200){
-                    finished = true;
-                    document.getElementById("lm-s1").className = "lm-st done";
-                    document.getElementById("lm-s2").className = "lm-st done";
-                    document.getElementById("lm-s3").className = "lm-st done";
-                    document.getElementById("lm-l2").className = "lm-line done";
-                    document.getElementById("lm-bar-fill").style.width = "100%";
-                    document.getElementById("lm-foot-btn").innerText = "Group Ready ✓";
-                    loadBots();
-                    setTimeout(closeLaunchModal, 1100);
-                }
-            }catch(_){}
-        };
-        if(_launchPollInt) clearInterval(_launchPollInt);
-        _launchPollInt = setInterval(pollOnce, 650);
-        pollOnce();
+        const payStatus=document.getElementById("om-pay-status");
+        const confirmBg=document.getElementById("om-confirm-bg");
+        const paymentPage=document.getElementById("om-payment-page");
+        if(payStatus) payStatus.innerText="Payment order created. Complete ₹"+fee+" payment.";
+        if(confirmBg) confirmBg.classList.remove("active");
+        if(paymentPage) paymentPage.classList.add("active");
+        startGuildPaymentPolling();
     }catch(e){
-        toast("Network error", "error");
-        closeLaunchModal();
+        if(status) status.innerText=e.message||"Payment setup failed";
+        if(btn) btn.disabled=false;btn.innerText="Try again · ₹15";btn.onclick=proceedGuildPayment;
     }
+}
+function openOmCheckout(){
+    const upiUrl=String(window.omUpiIntentUrl||"").trim();
+    if(!/^(upi:\/\/pay\?|intent:\/\/)/i.test(upiUrl)){
+        toast("Direct UPI app link is unavailable. Please scan the payment QR.","error");
+        return;
+    }
+    // Launch the gateway-issued payment URI directly from this user tap.
+    // Android displays its own chooser for compatible UPI apps installed
+    // on the phone. A browser page cannot enumerate installed applications.
+    window.location.href=upiUrl;
+}
+async function checkOmPayment(){
+    if(!omPendingOrderId)return;
+    const btn=document.getElementById("om-check-payment");
+    const status=document.getElementById("om-pay-status");
+    btn.disabled=true;status.innerText="Checking payment securely…";
+    try{
+        const r=await fetch("/api/user/confirm_guild_payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order_id:omPendingOrderId})});
+        const d=await r.json();
+        if(d.paid&&d.launched){if(omPaymentPoll){clearInterval(omPaymentPoll);omPaymentPoll=null;}statusPaymentSuccess();return;}
+        status.innerText=d.message||d.error||"Payment not verified yet. If you have paid, wait a moment and check again.";
+    }catch(e){status.innerText="Could not check payment. Please retry.";}
+    finally{btn.disabled=false;}
+}
+function startGuildPaymentPolling(){
+    if(omPaymentPoll)clearInterval(omPaymentPoll);
+    let tries=0;
+    const check=async()=>{
+        if(!omPendingOrderId)return;
+        tries++;
+        try{
+            const r=await fetch("/api/user/confirm_guild_payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order_id:omPendingOrderId})});
+            const d=await r.json();
+            if(d.paid&&d.launched){clearInterval(omPaymentPoll);omPaymentPoll=null;statusPaymentSuccess();return;}
+            if(!r.ok&&d.error){document.getElementById("om-pay-status").innerText=d.error;}
+            else if(tries>100){clearInterval(omPaymentPoll);omPaymentPoll=null;document.getElementById("om-pay-status").innerText="Still not verified. Contact the administrator with order ID: "+omPendingOrderId;}
+        }catch(_){ }
+    };
+    omPaymentPoll=setInterval(check,4000);check();
+}
+function statusPaymentSuccess(){
+    closeOmPaymentPage();
+    closeOmConfirm();
+    const count=omLaunchData.count,region=omLaunchData.region,clan=omLaunchData.guild_id;
+    const launchButton=document.getElementById("launch-btn");
+    launchButton.dataset.loading="true";launchButton.disabled=true;
+    launchButton.querySelector("i").className="fa-solid fa-spinner";
+    document.getElementById("launch-text").innerText="Starting…";
+    document.getElementById("lm-region").innerText=region;
+    document.getElementById("lm-clan").innerText=clan;
+    document.getElementById("lm-cost").innerText="₹15.00 paid";
+    document.getElementById("lm-foot-btn").innerText="Payment verified · Launching…";
+    _renderLaunchProgress({step:1,done:0,total:count,stage_text:"Payment verified. Connecting to guild service…"},count);
+    const premiumLoad=document.getElementById("premium-load");premiumLoad.classList.add("active");premiumLoad.setAttribute("aria-hidden","false");
+    _launchStartedAt=Date.now();
+    if(_launchTimerInt)clearInterval(_launchTimerInt);
+    _launchTimerInt=setInterval(()=>{const sec=Math.max(0,Math.floor((Date.now()-_launchStartedAt)/1000));const el=document.getElementById("lm-elapsed");if(el)el.innerText=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;},500);
+    toast("Payment verified. Guild launch started.","success");
+    let finished=false;
+    const pollOnce=async()=>{if(finished)return;try{const pr=await fetch("/api/progress");const pd=await pr.json();_renderLaunchProgress(pd.create_meta||{},count);if(!pd.creating&&(Date.now()-_launchStartedAt)>1200){finished=true;["lm-s1","lm-s2","lm-s3"].forEach(id=>document.getElementById(id).className="lm-st done");document.getElementById("lm-l2").className="lm-line done";document.getElementById("lm-bar-fill").style.width="100%";document.getElementById("lm-foot-btn").innerText="Group Ready ✓";loadBots();setTimeout(closeLaunchModal,1100);}}catch(_){}};
+    if(_launchPollInt)clearInterval(_launchPollInt);_launchPollInt=setInterval(pollOnce,650);pollOnce();
 }
 
 // Redeem
@@ -2097,8 +2433,6 @@ async function redeemCoupon(){
             msg.className = "msg ok";
             msg.innerText = "✅ +" + d.credits_added + " credits. Balance: " + d.new_balance;
             me.credits = d.new_balance;
-            document.getElementById("credits-value").innerText = d.new_balance;
-            document.getElementById("acc-credits").innerText = d.new_balance;
             document.getElementById("coupon-input").value = "";
             updateLaunchButton();
             toast("Redeemed!", "success");
@@ -2246,6 +2580,52 @@ document.addEventListener("visibilitychange", ()=>{
 });
 
 loadMe().then(()=>{ loadBots(); checkNotices(); });
+
+async function loadPublicSiteSettings(){try{const r=await fetch("/api/site/settings");const d=await r.json();if(!d.ok)return;const fee=Number(d.launch_fee||15).toFixed(2);["launch-fee-label","launch-fee-button","confirm-fee","proceed-fee"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=fee.replace(/\.00$/,"");});const themes={white:"theme-white",black:"theme-black",rainbow:"theme-rainbow",blue:"theme-blue"};document.documentElement.dataset.theme=d.theme||"neon";}catch(e){}}
+document.addEventListener("DOMContentLoaded",loadPublicSiteSettings);
+</script>
+
+
+<script>
+function zxToggle(f){var d=document.getElementById('zx-drawer'),b=document.getElementById('zx-bg'),m=document.getElementById('zx-menu-btn');
+ var o=(typeof f==='boolean')?f:!d.classList.contains('show');
+ if(o){var u=(document.getElementById('avatar-uname')||{}).textContent||'@user';var a=(document.getElementById('tb-avatar')||{}).textContent||'U';
+  document.getElementById('zx-name').textContent=u;document.getElementById('zx-av').textContent=a;}
+ d.classList.toggle('show',o);b.classList.toggle('show',o);m.classList.toggle('open',o);}
+function zxGo(t){var b=document.querySelector('[data-tab="'+t+'"]');switchTab(t,b);zxToggle(false);window.scrollTo(0,0);}
+function zxCopy(){var t=document.getElementById('zx-name').textContent;try{navigator.clipboard.writeText(t)}catch(e){}zxToggle(false);}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')zxToggle(false)});
+(function(){var f=document.createElement('div');f.className='zx-foot';f.innerHTML='CREATED BY <b>ZX OM FF</b>';var sh=document.querySelector('.shell');if(sh)sh.appendChild(f);})();
+</script>
+
+<button class="zx-top" id="zx-top" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-chevron-up"></i></button>
+<div class="zx-toast" id="zx-toast"></div>
+<script>
+function zxMsg(t){var e=document.getElementById('zx-toast');e.textContent=t;e.classList.add('show');setTimeout(function(){e.classList.remove('show')},1800)}
+function zxColor(b,a,c,d,n){var r=document.documentElement.style;r.setProperty('--zx',a);r.setProperty('--zx2',c);r.setProperty('--zx3',d);
+ document.querySelectorAll('.zx-dot').forEach(function(x){x.classList.remove('on')});b.classList.add('on');document.getElementById('zx-th').textContent=n;
+ try{localStorage.setItem('zxc',JSON.stringify([a,c,d,n]))}catch(e){}}
+(function(){try{var v=JSON.parse(localStorage.getItem('zxc'));if(v){var r=document.documentElement.style;r.setProperty('--zx',v[0]);r.setProperty('--zx2',v[1]);r.setProperty('--zx3',v[2]);document.getElementById('zx-th').textContent=v[3];}}catch(e){}})();
+function zxShare(){var d={title:document.title,url:location.href};if(navigator.share){navigator.share(d).catch(function(){})}else{try{navigator.clipboard.writeText(d.url);zxMsg('Link copied')}catch(e){}}}
+function zxFull(){var d=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()}catch(e){}zxToggle(false)}
+function zxTick(){var n=new Date();document.getElementById('zx-time').textContent=n.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});document.getElementById('zx-date').textContent=n.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})}
+zxTick();setInterval(zxTick,30000);
+window.addEventListener('scroll',function(){document.getElementById('zx-top').style.display=window.scrollY>300?'block':'none'});
+var _zc=zxCopy;zxCopy=function(){_zc();zxMsg('Copied')};
+</script>
+
+<script>
+var ZS=JSON.parse(localStorage.getItem('zxs')||'{"z":1,"s":"solid","h":1}');
+function zsave(){try{localStorage.setItem('zxs',JSON.stringify(ZS))}catch(e){}}
+function zxApply(){document.body.style.zoom=ZS.z;document.body.classList.remove('zx-glass','zx-neon');if(ZS.s!=='solid')document.body.classList.add('zx-'+ZS.s);
+ document.querySelectorAll('#zx-seg button').forEach(function(b){b.classList.toggle('on',b.dataset.s===ZS.s)})}
+function zxZoom(d){ZS.z=Math.min(1.25,Math.max(.85,+(ZS.z+d).toFixed(2)));zxApply();zsave();zxMsg('🔠 '+Math.round(ZS.z*100)+'%')}
+function zxStyle(n){if(!n){var o=['solid','glass','neon'];n=o[(o.indexOf(ZS.s)+1)%3]}ZS.s=n;zxApply();zsave();zxMsg('✨ '+n.toUpperCase())}
+function zxHaptic(){ZS.h=ZS.h?0:1;zsave();zxMsg(ZS.h?'📳 Haptic ON':'📴 Haptic OFF')}
+function zxNotice(){zxMsg('🔔 No new notice')}
+function zxReset(){try{localStorage.removeItem('zxs');localStorage.removeItem('zxc')}catch(e){}location.reload()}
+document.addEventListener('click',function(e){if(ZS.h&&e.target.closest('.zx-tile,.zx-dot,.zx-seg button')&&navigator.vibrate)navigator.vibrate(12)});
+zxApply();
 </script>
 </body>
 </html>

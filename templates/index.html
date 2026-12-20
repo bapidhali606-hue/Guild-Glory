@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0c0a">
-<title>JXE GLORY • Live Indexer & Control Center</title>
+<title>OM GLORY • Live Indexer & Control Center</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -139,6 +139,25 @@ button,input,a{font:inherit}button{cursor:pointer}
 @media(max-width:768px){body{background-attachment:scroll}.stat::after,.live-pill i{animation:none}.overlay{backdrop-filter:none}}
 @media(max-width:540px){.wrap{padding:14px 12px 44px}.gi-nums{grid-template-columns:repeat(2,1fr)}.chart-kpis{grid-template-columns:1fr}.cbar-row{grid-template-columns:72px 1fr 68px}.log{grid-template-columns:50px 1fr;font-size:10.5px}}
 </style>
+
+<style id="om-index-premium-refresh">
+.index-om-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:15px 17px;border-radius:15px;border:1px solid rgba(69,215,255,.25);background:linear-gradient(110deg,#0b2638,#24183d 60%,#12342f);box-shadow:0 12px 30px rgba(0,0,0,.2)}.index-om-hero small{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#8eeaff}.index-om-hero h2{font-size:clamp(18px,4vw,27px);font-weight:950;color:#fff;margin:4px 0}.index-om-hero h2 em{font-style:normal;background:linear-gradient(90deg,#45d7ff,#b18aff,#ff7cc8);-webkit-background-clip:text;background-clip:text;color:transparent}.index-om-hero p{font-size:10.5px;color:#c4d5e5}.index-om-hero>b{font-size:9px;color:#a7f3d0;white-space:nowrap}.index-ad-slot{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border:1px dashed rgba(160,174,192,.3);border-radius:11px;background:rgba(69,215,255,.035);font-size:10px;color:#dbeafe}.index-ad-slot span{font-size:8px;letter-spacing:1px;color:#91a4b8;font-weight:900}.index-ad-slot small{font-size:9px;color:#91a4b8}
+@media(max-width:600px){.index-om-hero{align-items:flex-start;flex-direction:column;padding:12px}.index-om-hero>b{white-space:normal}}
+
+/* OM GLORY responsive sponsored media */
+.om-media-ad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;text-align:center}.om-media-ad[hidden],.om-media-ad [hidden]{display:none!important}.om-ad-label{font-size:8px;font-weight:900;letter-spacing:1.4px;color:#8eeaff}.om-ad-banner-link,.om-ad-video{display:block;width:100%;max-width:720px}.om-ad-banner{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:9px}.om-ad-video{max-height:260px;border-radius:9px;background:#050b14}.om-ad-fallback{display:flex;flex-direction:column;gap:5px}.om-ad-fallback strong{font-size:11px;color:#e8f4ff;letter-spacing:.4px}.om-ad-fallback small{font-size:9px;color:#91a4b8}
+</style>
+
+<style id="om-clean-premium-home">
+:root{--bg:#080f1b;--panel:#101b2b;--line:rgba(148,180,215,.16);--text:#edf5ff;--accent:#56d7f2;--violet:#9b8cff}
+html,body{background:radial-gradient(ellipse at 8% 0%,rgba(49,169,239,.14),transparent 36%),radial-gradient(ellipse at 92% 12%,rgba(155,140,255,.12),transparent 34%),linear-gradient(155deg,#080f1b,#0b1422 55%,#080d17)!important;color:#edf5ff}
+.wrap{max-width:1160px;padding-top:20px}.top{border-color:rgba(148,180,215,.14);padding-bottom:15px}.brand h1{letter-spacing:.2px}.brand h1 span{color:#64d9f2}.logo{border-color:rgba(86,215,242,.35);box-shadow:0 8px 25px rgba(49,169,239,.12)}
+.btn{border-radius:11px;background:linear-gradient(145deg,#14243a,#101a2a);border-color:rgba(148,180,215,.2);color:#eaf4ff;box-shadow:0 5px 16px rgba(0,0,0,.16)}.btn:hover{border-color:rgba(86,215,242,.55);box-shadow:0 8px 22px rgba(49,169,239,.12)}.btn.primary{background:linear-gradient(110deg,#67def1,#8d9bff);color:#071321;border:0}
+.stat,.panel{background:linear-gradient(145deg,rgba(19,34,53,.96),rgba(12,22,36,.98));border:1px solid rgba(148,180,215,.15);border-radius:16px;box-shadow:0 16px 36px rgba(0,0,0,.2)}.stat .value.gold{color:#83dcf3}.stat .value.green{color:#64dfb0}.stat .value.cyan{color:#79b9ff}.panel-head{border-color:rgba(148,180,215,.12)}
+.index-om-hero{background:linear-gradient(110deg,rgba(13,44,65,.95),rgba(31,29,67,.94) 62%,rgba(15,48,53,.95));border-color:rgba(86,215,242,.22);box-shadow:0 14px 34px rgba(0,0,0,.22)}.index-om-hero h2 em{background:linear-gradient(90deg,#62e3f5,#a99aff,#83e6c3);-webkit-background-clip:text;background-clip:text}.index-ad-slot{width:100%;min-height:88px;padding:14px;border:1px solid rgba(86,215,242,.2);background:linear-gradient(135deg,rgba(16,37,57,.85),rgba(26,25,52,.82));border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.14)}.om-ad-fallback{align-items:center}.om-ad-fallback strong{font-size:12px;letter-spacing:.6px}.om-ad-banner{max-height:190px}.om-ad-video{max-height:280px}
+input.search{background:#0b1727;border-color:rgba(148,180,215,.2);color:#edf5ff}.ftab{border-radius:9px}.empty{border-color:rgba(148,180,215,.2);color:#8fa6bf}
+@media(max-width:600px){.wrap{padding:13px 11px 38px}.top{gap:10px}.actions{width:100%}.actions .btn{flex:1;justify-content:center}.index-ad-slot{min-height:82px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -146,7 +165,7 @@ button,input,a{font:inherit}button{cursor:pointer}
     <div class="brand">
       <div class="logo"><img src="../assets/guild-emblem.png?v=3" alt=""></div>
       <div>
-        <div class="brand-row"><h1>JXE <span>GLORY INDEXER</span></h1><span class="live-pill"><i></i>LIVE</span></div>
+        <div class="brand-row"><h1>OM <span>GLORY INDEXER</span></h1><span class="live-pill"><i></i>LIVE</span></div>
         <p>Live clan telemetry, weekly glory growth chart &amp; bot match indexer</p>
       </div>
     </div>
@@ -157,6 +176,9 @@ button,input,a{font:inherit}button{cursor:pointer}
       <button class="btn primary" id="add-account"><i class="fa-solid fa-plus"></i>Add account</button>
     </div>
   </header>
+<section class="index-om-hero"><div><small>⚡ OM GLORY · GUILD INTELLIGENCE</small><h2>30K–40K <em>GLORY</em> TRACKING</h2><p>🎯 Live guild insights · Activity overview · Premium control experience</p></div><b>🛡️ TRUST-FIRST EXPERIENCE</b></section>
+<section class="index-ad-slot om-media-ad" aria-label="Advertisement"><div class="om-ad-label">📢 SPONSORED</div><a class="om-ad-banner-link" href="#" target="_blank" rel="sponsored noopener" hidden><img class="om-ad-banner" src="/assets/ad-banner.jpg" alt="Sponsored banner"></a><video class="om-ad-video" controls playsinline preload="metadata" poster="/assets/ad-banner.jpg" hidden><source src="/assets/ad-video.mp4" type="video/mp4"></video><div class="om-ad-fallback"><strong>✨ YOUR AD CAN APPEAR HERE</strong><small>Promote your gaming brand · Banner &amp; video ad space</small></div></section>
+<script>(function(){const box=document.currentScript.previousElementSibling;const img=box.querySelector('.om-ad-banner');const link=box.querySelector('.om-ad-banner-link');const video=box.querySelector('.om-ad-video');const fallback=box.querySelector('.om-ad-fallback');img.onload=()=>{link.hidden=false;fallback.hidden=true};img.onerror=()=>{link.hidden=true};video.addEventListener('loadedmetadata',()=>{video.hidden=false;fallback.hidden=true});video.addEventListener('error',()=>{video.hidden=true});})();</script>
 
   <section class="grid" aria-label="Overview">
     <article class="stat"><div class="label">Online / Bots</div><div class="value" id="s-accounts">—</div><div class="hint" id="s-online-hint">Loading workers…</div></article>
