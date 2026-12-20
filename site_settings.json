@@ -1,0 +1,5 @@
+{
+  "launch_fee": 15.0,
+  "payment_expiry_minutes": 10,
+  "theme": "black"
+}

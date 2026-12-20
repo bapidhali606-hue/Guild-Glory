@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ==============================================================================
-#  OM BR RANK GLORY — ZX OM FF  & Core Automation
+#  OM BR RANK GLORY — Master Web System & Core Automation
 #  Brand: OM | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
 # ==============================================================================
 
@@ -20,12 +20,13 @@ import string
 import struct
 import sys
 import time
-import threading
 import traceback
 import uuid
 import warnings
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
+
+_IS_TERMUX = ("com.termux" in os.environ.get("PREFIX", "")) or os.path.exists("/data/data/com.termux") or hasattr(sys, "getandroidapilevel")
 
 if sys.platform == "win32":
     try:
@@ -43,11 +44,13 @@ else:
             resource.setrlimit(resource.RLIMIT_NOFILE, (_target_fd, _hard_fd))
     except Exception:
         pass
-    try:
-        import uvloop
-        uvloop.install()
-    except Exception:
-        pass
+    if not _IS_TERMUX:
+        try:
+            import uvloop
+            if "uvloop" not in type(asyncio.get_event_loop_policy()).__module__:
+                uvloop.install()
+        except Exception:
+            pass
 
 warnings.filterwarnings("ignore")
 try:
@@ -63,19 +66,19 @@ from Crypto.Util.Padding import pad, unpad
 import httpx
 from protobuf_decoder.protobuf_decoder import Parser
 
-import OMFF_pb2
-import OMTeam_pb2
+import JXEFF_pb2
+import JXETeam_pb2
 import thunderFF_pb2
 import StartMatch_pb2
 import reqClan_pb2
 import infoClan_pb2
 from message_ids import MESSAGE_ID_TO_NAME
-from guest_generator import AccountGenerator, build_login_and_data_payloads
+from guest_generator import AccountGenerator, build_login_and_data_payloads, REGIONAL_IPS, canonical_region, registration_lang
 
 # ==================== CONFIGURATION ====================
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_HOST = "0.0.0.0"
-WEB_PORT = int(os.environ.get("PORT", 20000))
+WEB_PORT = int(os.environ.get("PORT", 20009))
 
 ACCOUNTS_FILE = os.path.join(CURRENT_DIR, "accounts.json")
 TOKEN_CACHE_FILE = os.path.join(CURRENT_DIR, "token_cache.json")
@@ -83,8 +86,10 @@ DEVICES_FILE = os.path.join(CURRENT_DIR, "devices.json")
 GLORY_FILE = os.path.join(CURRENT_DIR, "glory.json")
 CLAN_HISTORY_FILE = os.path.join(CURRENT_DIR, "clan_history.json")
 USERS_FILE = os.path.join(CURRENT_DIR, "users.json")
+PAYMENT_ORDERS_FILE = os.path.join(CURRENT_DIR, "payment_orders.json")
 COUPONS_FILE = os.path.join(CURRENT_DIR, "coupons.json")
 NOTICES_FILE = os.path.join(CURRENT_DIR, "notices.json")
+SITE_SETTINGS_FILE = os.path.join(CURRENT_DIR, "site_settings.json")
 TEAMS_DIR = os.path.join(CURRENT_DIR, "teams")
 TEMPLATES_DIR = os.path.join(CURRENT_DIR, "templates")
 ASSETS_DIR = os.path.join(CURRENT_DIR, "assets")
@@ -104,7 +109,7 @@ TEAM_MODE = True
 TEAM_SIZE = 4
 TEAM_BOTS = 4
 START_MATCH_INTERVAL = 0.15
-NEW_MATCH_DELAY = 2
+NEW_MATCH_DELAY = 6.0
 MAX_MATCH_DURATION = 1500
 MATCH_IDLE_TIMEOUT = 30.0
 
@@ -131,8 +136,8 @@ API_KEY = HEX_KEY.encode()
 
 REGION_LANG = {
     "ME": "ar", "IND": "hi", "ID": "id", "VN": "vi", "TH": "th", "BD": "bn",
-    "PK": "ur", "TW": "zh", "RU": "ru", "SAC": "es", "BR": "pt", "NA": "en",
-    "SG": "en", "US": "en"
+    "PK": "ur", "TW": "zh", "RU": "ru", "CIS": "ru", "SAC": "es", "BR": "pt",
+    "NA": "es", "SG": "en", "US": "es", "EU": "de", "EUROPE": "de", "LK": "en"
 }
 
 REGION_CLIENT_URLS = {
@@ -145,15 +150,18 @@ REGION_CLIENT_URLS = {
 
 
 def _default_client_url(region: str = "BD") -> str:
-    return REGION_CLIENT_URLS.get(str(region or "BD").upper(), "https://clientbp.ppmainecoonghj.com")
+    return REGION_CLIENT_URLS.get(canonical_region(region), "https://clientbp.ppmainecoonghj.com")
 
 
 def _normalize_server_url(url: Optional[str], region: str = "BD") -> str:
-    reg = str(region or "BD").upper()
+    reg = canonical_region(region)
     u = str(url or "").strip().rstrip("/")
     if reg == "IND":
         if not u or "client.ind.freefiremobile.com" in u or "ppmainecoonghj.com" in u:
             return "https://clientbp.freefireind.in"
+    elif reg in ("BR", "US", "NA", "SAC"):
+        if not u or "ppmainecoonghj.com" in u:
+            return "https://client.us.freefiremobile.com"
     return u or _default_client_url(reg)
 
 
@@ -687,7 +695,7 @@ def cache_invalidate(uid: str) -> None:
         _save_token_cache(cache)
 
 
-def _get_device_for_uid(uid: str) -> dict:
+def _get_device_for_uid(uid: str, region: str = "BD") -> dict:
     devs = {}
     if os.path.exists(DEVICES_FILE):
         try:
@@ -698,26 +706,28 @@ def _get_device_for_uid(uid: str) -> dict:
         except Exception:
             devs = {}
     k = str(uid)
+    reg = canonical_region(region)
+    reg_ips = REGIONAL_IPS.get(reg, REGIONAL_IPS["BD"])
     if k in devs and isinstance(devs[k], dict) and devs[k].get("unique_device_id"):
-        if not devs[k].get("client_ip"):
-            devs[k]["client_ip"] = random.choice([
-                f"103.{random.randint(4,15)}.{random.randint(0,255)}.{random.randint(1,254)}",
-                f"27.{random.randint(123,147)}.{random.randint(0,255)}.{random.randint(1,254)}",
-                f"202.{random.randint(134,140)}.{random.randint(0,255)}.{random.randint(1,254)}",
-            ])
+        cip = str(devs[k].get("client_ip") or "")
+        is_bd_or_asian_ip = cip.startswith(("103.", "27.", "202.", "110."))
+        if (not cip) or (reg in ("ME", "BR", "NA", "US", "SAC", "EUROPE", "CIS", "RU") and is_bd_or_asian_ip):
+            devs[k]["client_ip"] = random.choice(reg_ips)
+            try:
+                tmp = DEVICES_FILE + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump(devs, f, indent=2)
+                os.replace(tmp, DEVICES_FILE)
+            except Exception:
+                pass
         return devs[k]
     nd = {
         "unique_device_id": f"Google|{uuid.uuid4()}",
-        "client_ip": random.choice([
-            f"103.{random.randint(4,15)}.{random.randint(0,255)}.{random.randint(1,254)}",
-            f"27.{random.randint(123,147)}.{random.randint(0,255)}.{random.randint(1,254)}",
-            f"202.{random.randint(134,140)}.{random.randint(0,255)}.{random.randint(1,254)}",
-            f"110.{random.randint(232,235)}.{random.randint(0,255)}.{random.randint(1,254)}",
-        ]),
-        "brand": "Xiaomi",
-        "model": "Xiaomi POCO X3",
-        "gpu_renderer": "Adreno (TM) 618",
-        "system_software": "Android OS 10 / API-29 (QQ3A.200805.001/135998ea76)",
+        "client_ip": random.choice(reg_ips),
+        "brand": "samsung",
+        "model": "samsung SM-E135F",
+        "gpu_renderer": "Mali-G52",
+        "system_software": "Android OS 14 / API-34 (UP1A.231005.007/E135FXXSEEZE2)",
     }
     devs[k] = nd
     try:
@@ -741,7 +751,10 @@ def _get_app_http_client() -> httpx.AsyncClient:
     if _APP_HTTP_CLIENT is None:
         lim = httpx.Limits(max_connections=60, max_keepalive_connections=20)
         try:
-            tr = httpx.AsyncHTTPTransport(verify=False, local_address="0.0.0.0", retries=1)
+            if _IS_TERMUX:
+                tr = httpx.AsyncHTTPTransport(verify=False, retries=1)
+            else:
+                tr = httpx.AsyncHTTPTransport(verify=False, local_address="0.0.0.0", retries=1)
             _APP_HTTP_CLIENT = httpx.AsyncClient(timeout=8.0, verify=False, limits=lim, transport=tr)
         except Exception:
             _APP_HTTP_CLIENT = httpx.AsyncClient(timeout=8.0, verify=False, limits=lim)
@@ -1495,28 +1508,29 @@ async def play_game(server_ip_port: str, thunder: str, sharma: str, udp_key: str
 
 
 # ==================== AUTHENTICATION & LOGIN WORKFLOW (LEVEL-UP-OUT) ====================
-_VER_CACHE: Optional[Tuple[str, str, str]] = None
-_VER_CACHE_TIME: float = 0.0
+_VER_CACHE: Dict[str, Tuple[Tuple[str, str, str], float]] = {}
 
-async def _get_version_config_cached() -> Tuple[str, str, str]:
-    global _VER_CACHE, _VER_CACHE_TIME
-    if _VER_CACHE and (time.time() - _VER_CACHE_TIME) < 7200.0:
-        return _VER_CACHE
+async def _get_version_config_cached(region: str = "BD") -> Tuple[str, str, str]:
+    reg = canonical_region(region)
+    cached = _VER_CACHE.get(reg)
+    if cached and (time.time() - cached[1]) < 7200.0:
+        return cached[0]
     try:
+        lang = REGION_LANG.get(reg, "en")
         cli = _get_app_http_client()
         r = await cli.get(
             "https://version.ggwhitehawk.com/live/ver.php"
-            "?version=1.135.1&lang=hi&device=android&channel=android"
-            "&appstore=googleplay&region=BD&whitelist_version=1.3.0&whitelist_sp_version=1.0.0"
+            f"?version=1.135.1&lang={lang}&device=android&channel=android"
+            f"&appstore=googleplay&region={reg}&whitelist_version=1.3.0&whitelist_sp_version=1.0.0"
         )
         if r.status_code == 200:
                 d = r.json()
                 rel = d.get("latest_release_version") or "OB56"
                 cv = d.get("remote_version") or "1.135.3"
                 su = d.get("server_url") or "https://loginbp.ppmainecoonghj.com/"
-                _VER_CACHE = (rel, cv, su)
-                _VER_CACHE_TIME = time.time()
-                return _VER_CACHE
+                res = (rel, cv, su)
+                _VER_CACHE[reg] = (res, time.time())
+                return res
     except Exception:
         pass
     return ("OB56", "1.135.3", "https://loginbp.ppmainecoonghj.com/")
@@ -1558,7 +1572,7 @@ def _extract_raw_key_iv(resp_bytes: bytes, offset: int = 0) -> Tuple[bytes, byte
 
 async def get_payload(access_token: str, open_id: str, platform: Any, version: str,
                       lang_code="en", region="BD", uid_hint: Optional[str] = None) -> Tuple[bytes, bytes]:
-    dev = _get_device_for_uid(str(uid_hint or open_id))
+    dev = _get_device_for_uid(str(uid_hint or open_id), region=region)
     return build_login_and_data_payloads(
         access_token, open_id, platform, version, lang_code=lang_code, region=region,
         client_ip=dev.get("client_ip"), device_id=dev.get("unique_device_id")
@@ -1580,7 +1594,7 @@ async def gl_major_login(payload: bytes, login_url: str, release_version: str) -
         "X-Unity-Version": "2018.4.12f1",
     }
     _BAN_STATUS = {2, 3, 8, 9, 10, 14, 15}
-    _BAN_WORDS = ("protection bypass", "ban", "suspend", "frozen", "freeze", "terminated", "block", "disabled", "restricted")
+    _BAN_WORDS = ("protection bypass", "ban", "suspend", "frozen", "freeze", "terminated", "block", "disabled", "restricted", "modifier")
     try:
         ssl_ctx = ssl.create_default_context()
         ssl_ctx.check_hostname = False
@@ -1592,7 +1606,7 @@ async def gl_major_login(payload: bytes, login_url: str, release_version: str) -
                     return None
                 resp_bytes = await r.read()
                 low_raw = resp_bytes.decode("latin1", errors="ignore").lower()
-                if any(w in low_raw for w in ("protection bypass", "suspended", "account banned")):
+                if any(w in low_raw for w in ("protection bypass", "suspended", "account banned", "modifiers")):
                     return "BANNED"
                 best = None
                 best_score = -1
@@ -1670,7 +1684,7 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
     if cached:
         return cached
 
-    region = (region_override or "BD").upper()
+    region = canonical_region(region_override or "BD")
 
     # Fast-path: Check accounts.json for freshly generated account token
     if os.path.exists(ACCOUNTS_FILE):
@@ -1715,7 +1729,7 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
         except Exception:
             pass
 
-    release_v, app_version, login_url = await _get_version_config_cached()
+    release_v, app_version, login_url = await _get_version_config_cached(region)
     _BAN_CODES = {1013, 1014, 1015, 10013, 10014, 10015, 4026531857}
     _BAN_WORDS = ("ban", "suspend", "frozen", "freeze", "terminated", "blocked", "disabled", "restricted")
 
@@ -1764,9 +1778,9 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
                 return None
 
             # 2. Persistent Device + MajorLogin & GetLoginData Payloads
-            dev = _get_device_for_uid(str(uid))
+            dev = _get_device_for_uid(str(uid), region=region)
             major_payload, login_payload = build_login_and_data_payloads(
-                access_token, open_id, platform, app_version, region=region,
+                access_token, open_id, platform, app_version, lang_code=registration_lang(region), region=region,
                 client_ip=dev.get("client_ip"), device_id=dev.get("unique_device_id")
             )
             res_json = await gl_major_login(major_payload, login_url, release_v)
@@ -2254,6 +2268,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             for a in accounts
         ]
         gid = save_team_file(clan_id, region, team_accounts)
+        br_engine.set_group_expected_bots(gid, len(accounts))
         _prog(f"[TEAM SAVED] Created Group {gid} ({len(accounts)} bots)")
 
         for a in accounts:
@@ -2379,7 +2394,7 @@ async def serve_admin(request):
 
 
 async def api_ping(request):
-    return aiohttp.web.json_response({"pong": True, "app": "OM BR RANK GLORY", "version": "OB56", "web": "online"})
+    return aiohttp.web.json_response({"pong": True, "app": "OM BR RANK GLORY", "version": "OB56"})
 
 
 def _resolve_weekly_baseline(ch: dict, cur_t: int, cur_w: int) -> int:
@@ -2755,33 +2770,187 @@ async def api_redeem(request):
     return aiohttp.web.json_response({"ok": True, "credits_added": credits, "new_balance": users[s["username"]]["credits"]})
 
 
-async def api_start_guild(request):
+def _load_payment_orders():
+    try:
+        with open(PAYMENT_ORDERS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_payment_orders(data):
+    tmp = PAYMENT_ORDERS_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    os.replace(tmp, PAYMENT_ORDERS_FILE)
+
+
+def load_site_settings():
+    defaults = {"launch_fee": 15.0, "payment_expiry_minutes": 10, "theme": "neon"}
+    try:
+        with open(SITE_SETTINGS_FILE, "r", encoding="utf-8") as f:
+            saved = json.load(f)
+        if isinstance(saved, dict): defaults.update(saved)
+    except Exception: pass
+    return defaults
+
+def save_site_settings(settings):
+    tmp = SITE_SETTINGS_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f: json.dump(settings, f, indent=2)
+    os.replace(tmp, SITE_SETTINGS_FILE)
+
+async def api_create_guild_payment(request):
+    """Create a fixed-price INR order; the secret key remains server-side."""
     s = _current_user(request)
     if not s:
-        return aiohttp.web.json_response({"ok": False, "error": "Not logged in"})
-    body = await request.json()
-    guild_id = str(body.get("clan_id") or body.get("guild_id", "")).strip()
+        return aiohttp.web.json_response({"ok": False, "error": "Not logged in"}, status=401)
+    api_key = os.environ.get("FAMGATEWAY_API_KEY", "fam_e7550ab52ec3e5c3bf492abf1d1f9ccbca904bf9").strip()
+    if not api_key:
+        return aiohttp.web.json_response({"ok": False, "error": "Payment gateway is not configured. Ask the site administrator."}, status=503)
+    try:
+        body = await request.json()
+    except Exception:
+        return aiohttp.web.json_response({"ok": False, "error": "Invalid request"}, status=400)
+    guild_id = str(body.get("guild_id", "")).strip()
     count = max(1, min(4, int(body.get("count", 4))))
     region = str(body.get("region", "BD")).upper()
-    if not guild_id:
-        return aiohttp.web.json_response({"ok": False, "error": "Guild / Clan ID is required"})
+    if not guild_id.isdigit() or not (5 <= len(guild_id) <= 15):
+        return aiohttp.web.json_response({"ok": False, "error": "Enter a valid numeric Guild ID (5–15 digits)"}, status=400)
     if bot_state.creating:
-        return aiohttp.web.json_response({"ok": False, "error": "Another squad launch is already in progress. Wait a moment and retry."})
-    users = load_users()
-    u = users.get(s["username"])
-    if not u or u.get("credits", 0) < count:
-        return aiohttp.web.json_response({"ok": False, "error": f"Insufficient credits (Need {count}, Have {u.get('credits', 0)})"})
-    u["credits"] -= count
-    u.setdefault("guilds", []).append({
-        "guild_id": guild_id,
-        "clan_id": guild_id,
-        "count": count,
-        "region": region,
-        "at": time.time()
-    })
-    save_users(users)
-    asyncio.create_task(create_four_accounts(region, guild_id, count, "OM", owner_username=s["username"]))
-    return aiohttp.web.json_response({"ok": True, "credits_left": u["credits"]})
+        return aiohttp.web.json_response({"ok": False, "error": "Another guild launch is already running."}, status=409)
+    site_cfg = load_site_settings()
+    launch_fee = round(max(1.0, min(5000.0, float(site_cfg.get("launch_fee", 15.0)))), 2)
+    expiry_minutes = max(2, min(30, int(site_cfg.get("payment_expiry_minutes", 10))))
+    payload = {"amount": launch_fee, "customer_name": str(s.get("username", "user"))[:80], "note": "OM GLORY PRO Guild Launch"}
+    try:
+        timeout = aiohttp.ClientTimeout(total=15)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(
+                "https://famgateway.in/api/create-order.php",
+                json=payload,
+                headers={"X-Api-Key": api_key, "Content-Type": "application/json"}
+            ) as resp:
+                data = await resp.json(content_type=None)
+                if resp.status != 200 or data.get("status") != "success":
+                    return aiohttp.web.json_response({"ok": False, "error": "Could not create payment order. Try again later."}, status=502)
+        order = data.get("data") or {}
+        order_id = str(order.get("order_id", ""))
+        checkout_url = str(order.get("checkout_url", ""))
+        if not order_id or not checkout_url or not checkout_url.startswith("https://famgateway.in/"):
+            return aiohttp.web.json_response({"ok": False, "error": "Payment provider returned an invalid order."}, status=502)
+        orders = _load_payment_orders()
+        orders[order_id] = {
+            "username": s["username"], "guild_id": guild_id, "count": count,
+            "region": region, "amount": f"{launch_fee:.2f}", "status": "pending", "created": time.time(), "expires_at": time.time() + expiry_minutes * 60
+        }
+        _save_payment_orders(orders)
+        # Prefer a provider-issued UPI deep link when available. Android can
+        # then display the installed apps that support the UPI URI. Never
+        # manufacture a payee/VPA or transaction URI on the client.
+        # FamGateway's documented response field is `upi_intent`.
+        # Accept older aliases too, but never build a UPI URI ourselves:
+        # the provider must supply the payee/order-bound payment link.
+        upi_intent_url = (
+            order.get("upi_intent")
+            or order.get("upi_intent_url")
+            or order.get("upi_url")
+            or order.get("upi_link")
+            or order.get("intent_url")
+            or data.get("upi_intent")
+            or data.get("upi_intent_url")
+            or data.get("upi_url")
+            or data.get("upi_link")
+            or ""
+        )
+        upi_intent_url = str(upi_intent_url).strip()
+        if not (upi_intent_url.startswith("upi://pay?")
+                or upi_intent_url.startswith("intent://")):
+            upi_intent_url = ""
+        return aiohttp.web.json_response({
+            "ok": True, "order_id": order_id, "amount": f"{launch_fee:.2f}", "expires_in_seconds": expiry_minutes * 60,
+            "checkout_url": checkout_url, "qr_url": order.get("qr_url", ""),
+            "upi_intent_url": upi_intent_url,
+            "expires_at_ist": order.get("expires_at_ist", "")
+        })
+    except asyncio.TimeoutError:
+        return aiohttp.web.json_response({"ok": False, "error": "Payment gateway timed out. Please retry."}, status=504)
+    except Exception as exc:
+        print("[PAYMENT] order creation error:", repr(exc))
+        return aiohttp.web.json_response({"ok": False, "error": "Payment service temporarily unavailable."}, status=502)
+
+
+async def api_confirm_guild_payment(request):
+    """Verify payment server-to-server, then fulfill a single pending launch."""
+    s = _current_user(request)
+    if not s:
+        return aiohttp.web.json_response({"ok": False, "error": "Not logged in"}, status=401)
+    api_key = os.environ.get("FAMGATEWAY_API_KEY", "fam_e7550ab52ec3e5c3bf492abf1d1f9ccbca904bf9").strip()
+    if not api_key:
+        return aiohttp.web.json_response({"ok": False, "error": "Payment gateway is not configured."}, status=503)
+    try:
+        body = await request.json()
+        order_id = str(body.get("order_id", "")).strip()
+        orders = _load_payment_orders()
+        order = orders.get(order_id)
+        if not order or order.get("username") != s.get("username"):
+            return aiohttp.web.json_response({"ok": False, "error": "Payment order not found."}, status=404)
+        if order.get("status") == "fulfilled":
+            return aiohttp.web.json_response({"ok": True, "paid": True, "launched": True, "already_processed": True})
+        if time.time() > float(order.get("expires_at", float(order.get("created", 0)) + 600)):
+            return aiohttp.web.json_response({"ok": False, "error": "Payment order expired. Create a new order."}, status=410)
+        timeout = aiohttp.ClientTimeout(total=12)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(
+                "https://famgateway.in/api/verify-order.php",
+                params={"order_id": order_id},
+                headers={"X-Api-Key": api_key}
+            ) as resp:
+                verification = await resp.json(content_type=None)
+                if resp.status != 200:
+                    return aiohttp.web.json_response({"ok": False, "error": "Could not verify payment yet. Retry shortly."}, status=502)
+        # Provider may return status fields at the top level or inside data.
+        verified = verification.get("data") if isinstance(verification.get("data"), dict) else verification
+        payment_status = str(verified.get("payment_status") or verified.get("status") or "").lower()
+        paid_amount = str(verified.get("amount") or verified.get("payable_amount") or "")
+        is_paid = payment_status in ("paid", "completed") or verified.get("is_paid") is True
+        if payment_status == "success" and (verified.get("utr") or verified.get("transaction_id")):
+            is_paid = True
+        try:
+            amount_ok = abs(float(paid_amount) - float(order.get("amount", 15.0))) < 0.001
+        except (TypeError, ValueError):
+            amount_ok = False
+        if not is_paid or not amount_ok:
+            return aiohttp.web.json_response({"ok": True, "paid": False, "message": "Payment is not verified yet."})
+        if bot_state.creating:
+            return aiohttp.web.json_response({"ok": False, "error": "A launch is already in progress. Payment is verified; retry shortly."}, status=409)
+        users = load_users()
+        user = users.get(s["username"])
+        if not user:
+            return aiohttp.web.json_response({"ok": False, "error": "User account not found."}, status=404)
+        user.setdefault("guilds", []).append({
+            "guild_id": order["guild_id"], "clan_id": order["guild_id"],
+            "count": order["count"], "region": order["region"],
+            "payment_order_id": order_id, "paid_inr": float(order.get("amount", 15.0)), "at": time.time()
+        })
+        save_users(users)
+        order["status"] = "fulfilled"
+        order["paid_at"] = time.time()
+        _save_payment_orders(orders)
+        asyncio.create_task(create_four_accounts(order["region"], order["guild_id"], order["count"], "OM", owner_username=s["username"]))
+        return aiohttp.web.json_response({"ok": True, "paid": True, "launched": True})
+    except asyncio.TimeoutError:
+        return aiohttp.web.json_response({"ok": False, "error": "Payment verification timed out. Retry."}, status=504)
+    except Exception as exc:
+        print("[PAYMENT] verification error:", repr(exc))
+        return aiohttp.web.json_response({"ok": False, "error": "Payment verification failed. Contact the administrator."}, status=502)
+
+
+async def api_start_guild(request):
+    return aiohttp.web.json_response({
+        "ok": False,
+        "error": "Guild launch now requires a verified ₹15 payment. Use the Confirm Launch flow."
+    }, status=403)
 
 
 async def api_teams(request):
@@ -2988,6 +3157,7 @@ def _restart_team_accounts(t: dict) -> int:
     gid = str(t.get("group_id") or clan or "default")
     try:
         br_engine.reset_team_search_state(gid)
+        br_engine.set_group_expected_bots(gid, len(t.get("accounts", [])))
     except Exception:
         pass
     affected = 0
@@ -3744,6 +3914,10 @@ async def api_admin_squads(request):
     return res
 
 
+async def api_public_site_settings(request):
+    cfg = load_site_settings()
+    return aiohttp.web.json_response({"ok": True, "launch_fee": cfg.get("launch_fee", 15.0), "payment_expiry_minutes": cfg.get("payment_expiry_minutes", 10), "theme": cfg.get("theme", "neon")})
+
 async def api_admin_settings(request):
     s = _current_user(request)
     if not s or not s.get("is_admin"):
@@ -3764,6 +3938,14 @@ async def api_admin_settings(request):
             nd = max(0.0, float(body["new_match_delay"]))
             br_engine.NEW_MATCH_DELAY = nd
             globals()["NEW_MATCH_DELAY"] = nd
+        site_cfg = load_site_settings()
+        if "launch_fee" in body:
+            site_cfg["launch_fee"] = round(max(1.0, min(5000.0, float(body["launch_fee"]))), 2)
+        if "payment_expiry_minutes" in body:
+            site_cfg["payment_expiry_minutes"] = max(2, min(30, int(body["payment_expiry_minutes"])))
+        if "theme" in body and body["theme"] in ("neon", "white", "black", "rainbow", "blue"):
+            site_cfg["theme"] = body["theme"]
+        save_site_settings(site_cfg)
         bot_state.log(
             f"[ADMIN] Engine updated: MaxConc={br_engine.MAX_CONCURRENT_MATCHES}, Idle={br_engine.MATCH_IDLE_TIMEOUT}s, Search={br_engine.MATCH_SEARCH_TIMEOUT}s, Delay={br_engine.NEW_MATCH_DELAY:g}s",
             "info",
@@ -3775,6 +3957,9 @@ async def api_admin_settings(request):
         "match_search_timeout": float(br_engine.MATCH_SEARCH_TIMEOUT),
         "token_cache_ttl": int(br_engine.TOKEN_CACHE_TTL),
         "new_match_delay": float(br_engine.NEW_MATCH_DELAY),
+        "launch_fee": load_site_settings().get("launch_fee", 15.0),
+        "payment_expiry_minutes": load_site_settings().get("payment_expiry_minutes", 10),
+        "theme": load_site_settings().get("theme", "neon"),
     })
 
 
@@ -3876,6 +4061,8 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/api/auth/me", api_me)
     app.router.add_post("/api/user/redeem", api_redeem)
     app.router.add_post("/api/user/start_guild", api_start_guild)
+    app.router.add_post("/api/user/create_guild_payment", api_create_guild_payment)
+    app.router.add_post("/api/user/confirm_guild_payment", api_confirm_guild_payment)
     app.router.add_post("/api/user/change_password", api_change_password)
     app.router.add_get("/api/user/squad_info", api_squad_info)
     app.router.add_get("/api/user/history", api_history)
@@ -3895,6 +4082,7 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/api/admin/stats", api_admin_stats)
     app.router.add_get("/api/admin/history", api_admin_history)
     app.router.add_get("/api/admin/squads", api_admin_squads)
+    app.router.add_get("/api/site/settings", api_public_site_settings)
     app.router.add_get("/api/admin/settings", api_admin_settings)
     app.router.add_post("/api/admin/settings", api_admin_settings)
     app.router.add_post("/api/admin/bulk", api_admin_bulk_action)
@@ -3903,76 +4091,23 @@ def create_web_app() -> aiohttp.web.Application:
     return app
 
 
-def _web_server_thread(started_event, error_box):
-    """Run the HTTP server on its own event loop so slow game workers
-    cannot freeze browser page requests."""
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-
-    async def _start_server():
-        global WEB_PORT
-        app = create_web_app()
-        runner = aiohttp.web.AppRunner(app, access_log=None)
-        await runner.setup()
-
-        requested_port = WEB_PORT
-        last_error = None
-        for candidate_port in range(requested_port, requested_port + 21):
-            site = aiohttp.web.TCPSite(runner, WEB_HOST, candidate_port)
-            try:
-                await site.start()
-                WEB_PORT = candidate_port
-                return runner
-            except OSError as exc:
-                last_error = exc
-                if getattr(exc, "errno", None) not in (48, 98, 10048):
-                    raise
-        raise OSError(
-            f"No free web port found between {requested_port} and {requested_port + 20}"
-        ) from last_error
-
-    try:
-        runner = loop.run_until_complete(_start_server())
-        if WEB_PORT != int(os.environ.get("PORT", 20000)):
-            print_info(f"Configured port is busy; web server using port {WEB_PORT}.")
-        print_success(f"OM BR Rank Glory Web Server Online -> http://127.0.0.1:{WEB_PORT}")
-        print_info(f"User Portal      : http://127.0.0.1:{WEB_PORT}/")
-        print_info(f"Guild Dashboard  : http://127.0.0.1:{WEB_PORT}/dashboard")
-        print_info(f"Live Console     : http://127.0.0.1:{WEB_PORT}/index")
-        print_info(f"Admin Panel      : http://127.0.0.1:{WEB_PORT}/admin-panel")
-        started_event.set()
-        loop.run_forever()
-    except Exception as exc:
-        error_box.append(exc)
-        started_event.set()
-    finally:
-        try:
-            loop.run_until_complete(loop.shutdown_asyncgens())
-        except Exception:
-            pass
-        loop.close()
-
-
 async def main():
     print_colored("========================================================", Colors.MAGENTA)
     print_colored("          J X E   B R   R A N K   G L O R Y             ", Colors.MAGENTA)
     print_colored("        Modern Web System - Free Fire Automation        ", Colors.CYAN)
     print_colored("========================================================", Colors.MAGENTA)
 
-    # Keep HTTP handling responsive even if a background worker blocks.
-    web_started = threading.Event()
-    web_errors = []
-    web_thread = threading.Thread(
-        target=_web_server_thread,
-        args=(web_started, web_errors),
-        name="OM-WebServer",
-        daemon=True,
-    )
-    web_thread.start()
-    if not await asyncio.to_thread(web_started.wait, 15):
-        raise RuntimeError("Web server did not start within 15 seconds")
-    if web_errors:
-        raise RuntimeError(f"Web server failed to start: {web_errors[0]}") from web_errors[0]
+    app = create_web_app()
+    runner = aiohttp.web.AppRunner(app)
+    await runner.setup()
+    site = aiohttp.web.TCPSite(runner, WEB_HOST, WEB_PORT)
+    await site.start()
+
+    print_success(f"OM BR Rank Glory Web Server Online -> http://localhost:{WEB_PORT}")
+    print_info(f"User Portal      : http://localhost:{WEB_PORT}/")
+    print_info(f"Guild Dashboard  : http://localhost:{WEB_PORT}/dashboard")
+    print_info(f"Live Console     : http://localhost:{WEB_PORT}/index")
+    print_info(f"Admin Panel      : http://localhost:{WEB_PORT}/admin-panel")
 
     # Autoload active squad files
     existing_teams = load_all_team_files()
@@ -3982,6 +4117,7 @@ async def main():
             gid = team.get("group_id", "default")
             reg = team.get("region", "BD")
             clan = team.get("clan_id", "")
+            br_engine.set_group_expected_bots(gid, len(team.get("accounts", [])))
             for a in team.get("accounts", []):
                 uid = str(a.get("uid"))
                 pwd = str(a.get("password"))

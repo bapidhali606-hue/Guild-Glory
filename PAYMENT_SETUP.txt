@@ -1,0 +1,29 @@
+OM GLORY PRO - FamGateway Payment Setup
+========================================
+
+Guild launch fee: INR 15.00 per launch.
+
+IMPORTANT
+- The FamGateway API key is read only from the server environment variable
+  FAMGATEWAY_API_KEY. Never put it in dashboard HTML/JavaScript or commit it.
+- Configure merchant credentials only with the account holder / parent or
+  guardian's approval and supervision.
+- Payment is verified server-to-server using the merchant API key before the
+  guild launch task is started. A browser redirect alone is never trusted.
+- Direct calls to the legacy /api/user/start_guild endpoint are rejected.
+- If FAMGATEWAY_API_KEY is not set, payment creation stays disabled.
+
+Termux example (set the real key locally; do not send it in chat):
+  export FAMGATEWAY_API_KEY='YOUR_PRIVATE_MERCHANT_KEY'
+  python app.py
+
+For persistent Termux configuration, use a private local shell profile and
+keep it out of shared ZIPs, Git repositories, screenshots, and public logs.
+
+FamGateway endpoints used:
+  POST https://famgateway.in/api/create-order.php
+  GET  https://famgateway.in/api/verify-order.php?order_id=...
+
+The application expects INR 15.00 and will not fulfill an order with a
+mismatched amount or an unverified payment. Test the merchant account in a
+controlled way with the account holder before enabling real payments.

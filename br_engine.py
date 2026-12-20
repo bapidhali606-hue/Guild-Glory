@@ -3,6 +3,21 @@ import itertools, secrets, traceback, base64, collections, math
 import requests, hmac, string, hashlib
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple, Any
+_IS_TERMUX = ('com.termux' in os.environ.get('PREFIX', '')) or os.path.exists('/data/data/com.termux') or hasattr(sys, 'getandroidapilevel')
+_IS_CLOUD = bool(os.environ.get('RAILWAY_ENVIRONMENT') or os.environ.get('RAILWAY_PROJECT_ID') or os.environ.get('RAILWAY_SERVICE_ID') or os.environ.get('RENDER') or os.environ.get('FLY_APP_NAME'))
+def _detect_low_mem() -> bool:
+    try:
+        if os.path.exists('/proc/meminfo'):
+            with open('/proc/meminfo', 'r', encoding='utf-8', errors='ignore') as _mf:
+                for _ml in _mf:
+                    if _ml.startswith('MemTotal:'):
+                        _kb = int(_ml.split()[1])
+                        return _kb < 1200 * 1024
+    except Exception:
+        pass
+    return False
+_IS_LOW_MEM = _detect_low_mem()
+
 if sys.platform == 'win32':
     try:
         if hasattr(sys.stdout, 'reconfigure'):
@@ -19,11 +34,13 @@ else:
             resource.setrlimit(resource.RLIMIT_NOFILE, (_target_fd, _hard_fd))
     except Exception:
         pass
-    try:
-        import uvloop
-        uvloop.install()
-    except Exception:
-        pass
+    if not _IS_TERMUX:
+        try:
+            import uvloop
+            if 'uvloop' not in type(asyncio.get_event_loop_policy()).__module__:
+                uvloop.install()
+        except Exception:
+            pass
 import warnings
 warnings.filterwarnings('ignore')
 try:
@@ -102,7 +119,57 @@ async def start_web_dashboard(*a, **k):
     return None
 HEX_KEY = '2ee44819e9b4598845141067b281621874d0d5d7af9d8f7e00c1e54715b7d1e3'
 API_KEY = HEX_KEY.encode()
-REGION_LANG = {'ME': 'ar', 'IND': 'hi', 'ID': 'id', 'VN': 'vi', 'TH': 'th', 'BD': 'bn', 'PK': 'ur', 'TW': 'zh', 'RU': 'ru', 'SAC': 'es', 'BR': 'pt', 'NA': 'pt', 'SG': 'pt', 'US': 'pt'}
+REGION_LANG = {'ME': 'ar', 'IND': 'hi', 'ID': 'id', 'VN': 'vi', 'TH': 'th', 'BD': 'bn', 'PK': 'ur', 'TW': 'zh', 'RU': 'ru', 'CIS': 'ru', 'SAC': 'es', 'BR': 'pt', 'NA': 'es', 'SG': 'en', 'US': 'es', 'EU': 'de', 'EUROPE': 'de', 'LK': 'en'}
+
+_REGIONAL_IPS: Dict[str, List[str]] = {
+    'BD': ['103.145.210.140', '103.191.178.178', '103.191.179.228', '103.205.180.12', '103.108.144.50'],
+    'IND': ['103.212.144.10', '49.36.128.45', '106.51.72.18', '117.211.89.20'],
+    'ME': ['178.130.120.15', '82.167.12.33', '212.100.220.14', '185.125.190.22'],
+    'SG': ['103.252.112.5', '118.189.15.22', '165.225.112.44'],
+    'ID': ['103.10.66.12', '180.252.88.19', '114.124.200.55'],
+    'PK': ['110.37.224.15', '182.185.120.25', '39.42.110.18', '119.155.88.42'],
+    'VN': ['113.161.72.18', '14.161.24.55', '171.244.18.90'],
+    'TH': ['110.168.42.19', '171.96.178.44', '58.11.45.80'],
+    'TW': ['114.32.45.18', '61.220.112.40'],
+    'LK': ['112.134.88.15', '124.43.12.77'],
+    'BR': ['177.67.80.12', '187.115.44.90', '200.147.67.142', '191.252.110.18'],
+    'NA': ['172.56.21.44', '104.192.80.15', '74.125.140.22', '99.180.42.11'],
+    'US': ['172.56.21.44', '104.192.80.15', '74.125.140.22', '99.180.42.11'],
+    'SAC': ['181.46.120.15', '190.192.88.40', '200.75.112.18'],
+    'EUROPE': ['185.60.112.15', '88.198.24.110', '195.82.146.22', '176.59.40.18'],
+    'EU': ['185.60.112.15', '88.198.24.110', '195.82.146.22'],
+    'CIS': ['95.165.40.18', '178.176.72.44'],
+    'RU': ['95.165.40.18', '178.176.72.44'],
+}
+
+_REGIONAL_AREAS: Dict[str, List[Tuple[str, str]]] = {
+    'BD': [('Dhaka', 'A'), ('Chittagong', 'B'), ('Rajshahi', 'C'), ('Sylhet', 'E'), ('Khulna', 'D')],
+    'IND': [('Mumbai', 'A'), ('Delhi', 'B'), ('Bangalore', 'C'), ('Kolkata', 'D')],
+    'ME': [('Riyadh', 'A'), ('Dubai', 'B'), ('Jeddah', 'C'), ('Cairo', 'D')],
+    'SG': [('Singapore', 'A')],
+    'ID': [('Jakarta', 'A'), ('Surabaya', 'B'), ('Bandung', 'C')],
+    'PK': [('Karachi', 'A'), ('Lahore', 'B'), ('Islamabad', 'C')],
+    'VN': [('Hanoi', 'A'), ('Ho Chi Minh', 'B')],
+    'TH': [('Bangkok', 'A'), ('Chiang Mai', 'B')],
+    'TW': [('Taipei', 'A')],
+    'LK': [('Colombo', 'A')],
+    'BR': [('Sao Paulo', 'SP'), ('Rio de Janeiro', 'RJ')],
+    'NA': [('New York', 'NY'), ('Dallas', 'TX'), ('Los Angeles', 'CA')],
+    'US': [('New York', 'NY'), ('Dallas', 'TX'), ('Los Angeles', 'CA')],
+    'SAC': [('Buenos Aires', 'BA'), ('Santiago', 'RM')],
+    'EUROPE': [('Frankfurt', 'HE'), ('Amsterdam', 'NH'), ('Paris', 'IDF')],
+    'EU': [('Frankfurt', 'HE'), ('Amsterdam', 'NH')],
+    'CIS': [('Moscow', 'MOW')],
+    'RU': [('Moscow', 'MOW')],
+}
+
+def _canonical_region(region: Optional[str]) -> str:
+    r = str(region or 'BD').strip().upper()
+    return 'EUROPE' if r == 'EU' else (r or 'BD')
+
+def _get_regional_ip(region: Optional[str]) -> str:
+    r = _canonical_region(region)
+    return random.choice(_REGIONAL_IPS.get(r, _REGIONAL_IPS['BD']))
 WEB_HOST = '0.0.0.0'
 WEB_PORT = 20333
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -114,10 +181,10 @@ GLORY_FILE = os.path.join(CURRENT_DIR, 'glory.json')
 TEAMS_DIR = os.path.join(CURRENT_DIR, 'teams')
 TOKEN_CACHE_TTL = 21600
 START_MATCH_INTERVAL = 0.015
-NEW_MATCH_DELAY = 2
+NEW_MATCH_DELAY = 6.0
 MAX_CONCURRENT_MATCHES = 0
-ENABLE_UDP_SHARDING = True
-UDP_SHARD_WORKERS = min(6, max(2, os.cpu_count() or 4))
+ENABLE_UDP_SHARDING = False if (_IS_TERMUX or _IS_LOW_MEM) else True
+UDP_SHARD_WORKERS = 2 if _IS_CLOUD else min(6, max(2, os.cpu_count() or 4))
 MAX_MATCH_DURATION = 2400
 MATCH_IDLE_TIMEOUT = 60.0
 MATCH_GAME_IDLE_TIMEOUT = 90.0
@@ -220,7 +287,7 @@ def _gen_veraddr():
     Ver = d['latest_release_version']
     LoginBp = d['server_url'].replace('https://', '').replace('http://', '').rstrip('/')
     return (Ver, Ob, LoginBp)
-GEN_NAME_PREFIX = 'JXE_'
+GEN_NAME_PREFIX = 'OM_'
 
 def _gen_name():
     chars = string.ascii_lowercase + string.digits
@@ -448,14 +515,21 @@ def _load_devices_cache_once():
             _DEVICES_MEMORY_CACHE = {}
     _DEVICES_CACHE_LOADED = True
 
-def get_device_for_account(account_identifier):
+def get_device_for_account(account_identifier, region='BD'):
     _load_devices_cache_once()
     key = str(account_identifier)
+    reg = _canonical_region(region)
     if key in _DEVICES_MEMORY_CACHE and isinstance(_DEVICES_MEMORY_CACHE[key], dict):
-        return _DEVICES_MEMORY_CACHE[key]
+        entry = _DEVICES_MEMORY_CACHE[key]
+        cip = str(entry.get('client_ip') or '')
+        is_bd_or_asian_ip = cip.startswith(('103.', '27.', '202.', '110.'))
+        if (not cip) or (reg in ('ME', 'BR', 'NA', 'US', 'SAC', 'EUROPE', 'CIS', 'RU') and is_bd_or_asian_ip):
+            entry['client_ip'] = _get_regional_ip(reg)
+            _bg_write_json(DEVICES_FILE, dict(_DEVICES_MEMORY_CACHE), indent=2)
+        return entry
     dev_list = [('Samsung', 'SM-E135F', 'Mali-G52', 'Android OS 14 / API-34 (UP1A.231005.007/E135FXXSEEZE2)', 1672, 750, '338', 3702, 'ARMv7 VFPv3 NEON | 2002 | 8')]
     brand, model, gpu, os_ver, sw, sh, dpi, mem, proc = random.choice(dev_list)
-    dev = {'unique_device_id': f'Google|{uuid.uuid4()}', 'brand': brand, 'model': model, 'gpu_renderer': gpu, 'system_software': os_ver, 'screen_width': sw, 'screen_height': sh, 'screen_dpi': dpi, 'memory': mem, 'processor_details': proc, 'client_ip': random.choice([f'103.{random.randint(4, 15)}.{random.randint(0, 255)}.{random.randint(1, 254)}', f'27.{random.randint(123, 147)}.{random.randint(0, 255)}.{random.randint(1, 254)}', f'202.{random.randint(134, 140)}.{random.randint(0, 255)}.{random.randint(1, 254)}', f'110.{random.randint(232, 235)}.{random.randint(0, 255)}.{random.randint(1, 254)}'])}
+    dev = {'unique_device_id': f'Google|{uuid.uuid4()}', 'brand': brand, 'model': model, 'gpu_renderer': gpu, 'system_software': os_ver, 'screen_width': sw, 'screen_height': sh, 'screen_dpi': dpi, 'memory': mem, 'processor_details': proc, 'client_ip': _get_regional_ip(reg)}
     _DEVICES_MEMORY_CACHE[key] = dev
     _bg_write_json(DEVICES_FILE, dict(_DEVICES_MEMORY_CACHE), indent=2)
     return dev
@@ -465,7 +539,10 @@ _DNS_CACHE_TTL = 300.0
 def _make_ipv4_http_client() -> httpx.AsyncClient:
     lim = httpx.Limits(max_connections=150, max_keepalive_connections=60)
     try:
-        tr = httpx.AsyncHTTPTransport(verify=False, local_address='0.0.0.0', retries=1)
+        if _IS_TERMUX:
+            tr = httpx.AsyncHTTPTransport(verify=False, retries=1)
+        else:
+            tr = httpx.AsyncHTTPTransport(verify=False, local_address='0.0.0.0', retries=1)
         return httpx.AsyncClient(verify=False, timeout=10.0, limits=lim, transport=tr)
     except Exception:
         return httpx.AsyncClient(verify=False, timeout=10.0, limits=lim)
@@ -549,7 +626,7 @@ def _pb(tag, t, color=Colors.WHITE):
         if not isinstance(bot_state, _StubState) or getattr(bot_state, '_is_shard_state', False):
             return
         t_str = datetime.now().strftime('%H:%M:%S')
-        print(f'{color}[{t_str}] [JXE{tag}] {t}{Colors.RESET}', flush=True)
+        print(f'{color}[{t_str}] [OM{tag}] {t}{Colors.RESET}', flush=True)
     except Exception:
         pass
 
@@ -655,7 +732,26 @@ async def _get_total_match_count():
         return sum(_match_counters.values())
 
 def _new_team_state():
-    return {'peers': {}, 'known_uids': set(), 'fixed_leader': None, 'leader_uid': None, 'team_code': None, 'team_creating': False, 'invites_sent': False, 'pk_code': None, 'searching': False, 'search_started_at': None, 'queue_acked': False, 'queue_cooldown_at': 0.0, 'queue_cooldown_seen': False, 'queue_ack_event': None, 'server_in_match_hold': False, 'resent_sm_epoch': -1, 'epoch': 0, 'consecutive_search_timeouts': 0, 'search_refresh_cycles': 0, 'search_stopped': False, 'last_timeout_epoch': -1, 'members': set(), 'confirmed_members': set(), 'ready_members': set(), 'last_accept': {}, 'ready_event': None, 'confirmed_event': None, 'all_ready_event': None, 'team_code_event': None, 'create_failed_event': None, 'peers_event': None, 'members_lock': asyncio.Lock(), 'lock': asyncio.Lock()}
+    return {'peers': {}, 'known_uids': set(), 'expected_bots': None, 'fixed_leader': None, 'leader_uid': None, 'team_code': None, 'team_creating': False, 'invites_sent': False, 'pk_code': None, 'searching': False, 'search_started_at': None, 'queue_acked': False, 'queue_cooldown_at': 0.0, 'last_cooldown_rx_at': 0.0, 'queue_cooldown_seen': False, 'queue_ack_event': None, 'server_in_match_hold': False, 'match_done_event': asyncio.Event(), 'resent_sm_epoch': -1, 'ready_seq': 0, 'ready_seq_event': None, 'epoch': 0, 'consecutive_search_timeouts': 0, 'search_refresh_cycles': 0, 'search_stopped': False, 'last_timeout_epoch': -1, 'members': set(), 'confirmed_members': set(), 'ready_members': set(), 'last_accept': {}, 'ready_event': None, 'confirmed_event': None, 'all_ready_event': None, 'team_code_event': None, 'create_failed_event': None, 'peers_event': asyncio.Event(), 'members_lock': asyncio.Lock(), 'lock': asyncio.Lock()}
+
+def _resolve_req_bots(ts: Optional[dict] = None) -> int:
+    eb = ts.get('expected_bots') if isinstance(ts, dict) else None
+    if eb is not None:
+        try:
+            return max(1, min(4, int(eb)))
+        except Exception:
+            pass
+    return max(1, min(4, int(TEAM_BOTS or 4)))
+
+def _resolve_req_team_size(ts: Optional[dict] = None) -> int:
+    rb = _resolve_req_bots(ts)
+    if USER_GAME_UID:
+        return max(rb, min(4, int(TEAM_SIZE or 4)))
+    return rb
+
+def set_group_expected_bots(group_id: Optional[str], count: int):
+    ts = _get_team_state(group_id)
+    ts['expected_bots'] = max(1, min(4, int(count or 4)))
 
 def reset_team_search_state(group_id: Optional[str]=None):
     ts = _get_team_state(group_id)
@@ -664,6 +760,7 @@ def reset_team_search_state(group_id: Optional[str]=None):
     ts['search_stopped'] = False
     ts['last_timeout_epoch'] = -1
     ts['queue_cooldown_at'] = 0.0
+    ts['last_cooldown_rx_at'] = 0.0
     ts['queue_cooldown_seen'] = False
     ts['server_in_match_hold'] = False
     return ts
@@ -676,9 +773,11 @@ async def _trigger_squad_restart(ts: dict, reason: str='Squad restart', rotate_l
         ts['search_started_at'] = None
         ts['queue_acked'] = False
         ts['queue_cooldown_at'] = 0.0
+        ts['last_cooldown_rx_at'] = 0.0
         ts['queue_cooldown_seen'] = False
         ts['server_in_match_hold'] = False
         ts['resent_sm_epoch'] = -1
+        ts['ready_seq'] = 0
         ts['team_code'] = None
         ts['team_creating'] = False
         ts['invites_sent'] = False
@@ -698,10 +797,12 @@ async def _trigger_squad_restart(ts: dict, reason: str='Squad restart', rotate_l
             ts['leader_uid'] = ts['fixed_leader']
         peers_snap = list(ts.get('peers', {}).items())
         ts['peers'].clear()
-        for _ek in ('ready_event', 'team_code_event', 'create_failed_event', 'peers_event', 'confirmed_event', 'all_ready_event', 'queue_ack_event'):
+        for _ek in ('ready_event', 'team_code_event', 'create_failed_event', 'peers_event', 'confirmed_event', 'all_ready_event', 'queue_ack_event', 'ready_seq_event', 'match_done_event'):
             _eobj = ts.get(_ek)
             if _eobj is not None:
                 _eobj.set()
+        ts['peers_event'] = asyncio.Event()
+        ts['match_done_event'] = asyncio.Event()
     for p_uid, p_info in peers_snap:
         try:
             w = p_info.get('writer')
@@ -728,6 +829,7 @@ def _get_team_state(group_id: Optional[str]=None) -> dict:
 
 async def _team_member_join(uid, ts=None, confirmed: bool=False):
     ts = ts or _team_state
+    req_sz = _resolve_req_team_size(ts)
     uid = str(uid)
     async with ts['members_lock']:
         before = len(ts['members'])
@@ -736,13 +838,13 @@ async def _team_member_join(uid, ts=None, confirmed: bool=False):
             ts.setdefault('confirmed_members', set()).add(uid)
         after = len(ts['members'])
         conf_after = len(ts.get('confirmed_members', set()))
-    if confirmed and conf_after >= TEAM_SIZE:
+    if confirmed and conf_after >= req_sz:
         cev = ts.get('confirmed_event')
         if cev is not None:
             cev.set()
     if after != before:
-        print_success(f'[TEAM]  In team ({after}/{TEAM_SIZE}) | joined: {uid}')
-        if after >= TEAM_SIZE:
+        print_success(f'[TEAM]  In team ({after}/{req_sz}) | joined: {uid}')
+        if after >= req_sz:
             ev = ts.get('ready_event')
             if ev is not None:
                 ev.set()
@@ -750,7 +852,7 @@ async def _team_member_join(uid, ts=None, confirmed: bool=False):
             for p_uid in list(ts['peers'].keys()):
                 role = 'LEADER' if ts['leader_uid'] == p_uid else 'MEMBER'
                 joined = p_uid in ts['members']
-                tag = f'IN_TEAM ({after}/{TEAM_SIZE}) [{role}]' if joined else f'JOINING ({after}/{TEAM_SIZE}) [{role}]'
+                tag = f'IN_TEAM ({after}/{req_sz}) [{role}]' if joined else f'JOINING ({after}/{req_sz}) [{role}]'
                 bot_state.update_status(p_uid, tag, await _get_match_count(p_uid))
         except Exception:
             pass
@@ -765,12 +867,13 @@ async def _team_member_leave(uid, ts=None):
 
 async def _team_member_mark_ready(uid, ts=None):
     ts = ts or _team_state
+    req_sz = _resolve_req_team_size(ts)
     uid = str(uid)
     async with ts['members_lock']:
         rm = ts.setdefault('ready_members', set())
         rm.add(uid)
         cnt = len(rm)
-    if cnt >= TEAM_SIZE:
+    if cnt >= req_sz:
         aev = ts.get('all_ready_event')
         if aev is not None:
             aev.set()
@@ -872,7 +975,7 @@ def cache_get(uid):
                                 _acv = str(a.get('client_version') or '1.135.4')
                                 _acvc = str(a.get('client_version_code') or '2019121489')
                                 _arv = 'OB56'
-                                e = {'account_id': int(a.get('account_id') or uid), 'nickname': a.get('nickname') or a.get('name') or f'JXE_{str(uid)[-4:]}', 'region': a.get('region', 'BD'), 'level': int(a.get('level', 2) or 2), 'exp': int(a.get('exp', 48) or 48), 'likes': 0, 'token': jwt, 'server_time': int(a.get('server_time') or time.time()), 'aes_ak': bytes.fromhex(a['aes_ak']) if a.get('aes_ak') and isinstance(a['aes_ak'], str) else a.get('aes_ak') or AES_KEY, 'iv_i': bytes.fromhex(a['iv_i']) if a.get('iv_i') and isinstance(a['iv_i'], str) else a.get('iv_i') or AES_IV, 'functional_addrs': a.get('functional_addrs') or '202.81.106.94:39699', 'informational_addrs': a.get('informational_addrs') or '202.81.106.13:39801', 'release_version': _arv, 'client_version': _acv, 'client_version_code': _acvc, 'server_url': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_host': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_payload_data': b'', 'auth_type': 'guest', 'auth_uid': str(uid), 'auth_password': a.get('password', ''), 'access_token': a.get('access_token', ''), 'cached_at': time.time()}
+                                e = {'account_id': int(a.get('account_id') or uid), 'nickname': a.get('nickname') or a.get('name') or f'OM_{str(uid)[-4:]}', 'region': a.get('region', 'BD'), 'level': int(a.get('level', 2) or 2), 'exp': int(a.get('exp', 48) or 48), 'likes': 0, 'token': jwt, 'server_time': int(a.get('server_time') or time.time()), 'aes_ak': bytes.fromhex(a['aes_ak']) if a.get('aes_ak') and isinstance(a['aes_ak'], str) else a.get('aes_ak') or AES_KEY, 'iv_i': bytes.fromhex(a['iv_i']) if a.get('iv_i') and isinstance(a['iv_i'], str) else a.get('iv_i') or AES_IV, 'functional_addrs': a.get('functional_addrs') or '202.81.106.94:39699', 'informational_addrs': a.get('informational_addrs') or '202.81.106.13:39801', 'release_version': _arv, 'client_version': _acv, 'client_version_code': _acvc, 'server_url': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_host': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_payload_data': b'', 'auth_type': 'guest', 'auth_uid': str(uid), 'auth_password': a.get('password', ''), 'access_token': a.get('access_token', ''), 'cached_at': time.time()}
                                 cache[str(uid)] = e
                                 break
             except Exception:
@@ -893,7 +996,7 @@ def cache_get(uid):
                                             _acv = str(a.get('client_version') or '1.135.4')
                                             _acvc = str(a.get('client_version_code') or '2019121489')
                                             _arv = 'OB56'
-                                            e = {'account_id': int(a.get('account_id') or uid), 'nickname': a.get('nickname') or a.get('name') or f'JXE_{str(uid)[-4:]}', 'region': tdata.get('region', 'BD'), 'level': int(a.get('level', 2) or 2), 'exp': int(a.get('exp', 48) or 48), 'likes': 0, 'token': jwt, 'server_time': int(a.get('server_time') or time.time()), 'aes_ak': bytes.fromhex(a['aes_ak']) if a.get('aes_ak') and isinstance(a['aes_ak'], str) else a.get('aes_ak') or AES_KEY, 'iv_i': bytes.fromhex(a['iv_i']) if a.get('iv_i') and isinstance(a['iv_i'], str) else a.get('iv_i') or AES_IV, 'functional_addrs': a.get('functional_addrs') or '202.81.106.94:39699', 'informational_addrs': a.get('informational_addrs') or '202.81.106.13:39801', 'release_version': _arv, 'client_version': _acv, 'client_version_code': _acvc, 'server_url': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_host': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_payload_data': b'', 'auth_type': 'guest', 'auth_uid': str(uid), 'auth_password': a.get('password', ''), 'access_token': a.get('access_token', ''), 'cached_at': time.time()}
+                                            e = {'account_id': int(a.get('account_id') or uid), 'nickname': a.get('nickname') or a.get('name') or f'OM_{str(uid)[-4:]}', 'region': tdata.get('region', 'BD'), 'level': int(a.get('level', 2) or 2), 'exp': int(a.get('exp', 48) or 48), 'likes': 0, 'token': jwt, 'server_time': int(a.get('server_time') or time.time()), 'aes_ak': bytes.fromhex(a['aes_ak']) if a.get('aes_ak') and isinstance(a['aes_ak'], str) else a.get('aes_ak') or AES_KEY, 'iv_i': bytes.fromhex(a['iv_i']) if a.get('iv_i') and isinstance(a['iv_i'], str) else a.get('iv_i') or AES_IV, 'functional_addrs': a.get('functional_addrs') or '202.81.106.94:39699', 'informational_addrs': a.get('informational_addrs') or '202.81.106.13:39801', 'release_version': _arv, 'client_version': _acv, 'client_version_code': _acvc, 'server_url': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_host': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_payload_data': b'', 'auth_type': 'guest', 'auth_uid': str(uid), 'auth_password': a.get('password', ''), 'access_token': a.get('access_token', ''), 'cached_at': time.time()}
                                             cache[str(uid)] = e
                                             break
                                 if e:
@@ -1011,7 +1114,7 @@ async def get_playstore_version():
     return res.get('version')
 _VER_CACHE: Dict[str, Tuple[Tuple, float]] = {}
 _VER_CACHE_LOCK = asyncio.Lock()
-_VERCFG_SIGN_CACHE: Dict[str, str] = {'IND': '1.763c4ba554933976', 'BD': '1.d730388340c30660', 'SG': '1.f03abb0051baf3c6'}
+_VERCFG_SIGN_CACHE: Dict[str, str] = {'IND': '1.d730388340c30660', 'BD': '1.d730388340c30660'}
 _APP_VER_CACHE: Dict[str, Tuple[str, float]] = {}
 _HTTP_REL_OVERRIDE: Dict[str, str] = {}
 _ACTIVE_OB55_MODE: Dict[str, bool] = {}
@@ -1061,8 +1164,6 @@ async def version_config(region='ID'):
             lr = d.get('latest_release_version')
             gops = [u.strip() for u in d.get('gop_url', '').split(';') if u.strip()]
             gop_1 = gops[0] if gops else 'https://ffmconnect.ppmainecoonghj.com'
-            if d.get('vercfg_sign') and reg not in _VERCFG_SIGN_CACHE:
-                _VERCFG_SIGN_CACHE[reg] = str(d['vercfg_sign'])
             if su:
                 res = (lr or 'OB56', rv or '1.135.4', su, gop_1, app_version)
                 _VER_CACHE[reg] = (res, time.time())
@@ -1382,18 +1483,18 @@ _BRR_14_3 = '7e585b531407064e5c060f5c545605510454060e0f565a0855000f5700035a53050
 _BRR_14_7 = '1c07444b420505050507161c627f716373697b5f547150535453'
 _BRR_14_11 = 'bbSQ68RnTqvPAtV2KyoVlUpGpMXJXdsTiFVIfJ+7BSOgmZQUjUvIfl0abSNF8A1HaobXTtLCKIlke271rUesYIqWs6tBxcqptWSENyp+OpIiHEebgPPkp8mJfTKx7/xyTOd5+r5nUtDiWOsvk4x70kFRzYYsXslFyxgcs7i+Gd8pistEh4oIKBhK/pqObAPonP2MRfykXVlwr2aqYNWaiKvwg160yg5QMrxBhKPEktDUEREOLOOqTn7BgyPCchOSmO3O8665pTjHzZx4wKV+Hz7KcuPNqZMWBrsFwcw8/eACZfvSWDZKhXivvchspGQatFjdQV83z+czsP+ALOPx2Rvf1Yw1LAp5PgOw2clCOQ9hOxyyv8mq4RDK1cJDGOT/L8xrv08eZpExjA7g5P6uf0B8To3U8sKTKHevbdoRAC/lUfWL9PaS6jLp9cN9VLgpe1/xpLkc8dw9X4PpGswKOeeuR2Vm8oX15lhOWj3oLMfzgXssimHxrAQrRG/nHre5Nn4cXhnA/MAG3SrDErspw+lquHeq4ZGjUpxo+fjKk2SymcYgAO2RW0IsyV9b9vJ5j771OZd2PJs05ThGtVgFA/hWg/tAmYv5S0y4y52b1AOiaqtkmp6HNjguqYIaE90v5uOmlBOBeMwMD/Lb3mRs9vQRTZNxN3nsQ/2FZwMbt52n3pUNmSvfLyacmJ1nZy2LDTIXAbRXgk561x4='
 
-def jxe_br_create_team(key, iv, game_version='1.135.3', region='BD'):
+def OM_br_create_team(key, iv, game_version='1.135.3', region='BD'):
     reg = str(region or 'BD').upper()
     fields = {1: 1, 2: {2: bytes.fromhex('01'), 3: 1, 4: 3, 5: 'en', 8: [{1: 'IDC2', 3: reg}, {1: 'IDC3', 3: reg}, {1: 'IDC1', 3: reg}], 9: 2, 10: bytes.fromhex('01090a0b1219202729'), 11: 1, 13: 1, 14: {1: _BRR_14_1, 2: 181, 3: bytes.fromhex(_BRR_14_3), 4: 'vYY]', 6: 12, 7: bytes.fromhex(_BRR_14_7), 8: str(game_version or '1.135.2'), 9: 6, 10: 1, 11: b'\x03' + _BRR_14_11.encode()}, 19: 329, 21: bytes.fromhex('374f521955'), 24: OB56_MAP_RESOURCES}}
-    return jxe_br_create_packet(jxe_br_create_proto(fields).hex(), _jxe_br_prefix(reg), key, iv)
+    return OM_br_create_packet(OM_br_create_proto(fields).hex(), _OM_br_prefix(reg), key, iv)
 
-def jxe_br_create_proto(fields):
+def OM_br_create_proto(fields):
     return create_proto(fields)
 
-def jxe_br_create_packet(hex_data, prefix, key, iv):
+def OM_br_create_packet(hex_data, prefix, key, iv):
     return create_packet(hex_data, prefix, key, iv)
 
-def _jxe_br_prefix(region='BD'):
+def _OM_br_prefix(region='BD'):
     reg = str(region).upper() if region else 'BD'
     if reg == 'IND':
         return '0514'
@@ -1401,25 +1502,25 @@ def _jxe_br_prefix(region='BD'):
         return '0519'
     return '0515'
 
-def jxe_br_join_match(account_id, group_id, key, iv, region='BD', game_version='1.135.3'):
+def OM_br_join_match(account_id, group_id, key, iv, region='BD', game_version='1.135.3'):
     reg = str(region or 'BD').upper()
     fields = {1: 4, 2: {1: int(account_id), 3: int(account_id), 4: bytes.fromhex('0107090a0b120f19202729'), 8: 1, 9: {1: '08FBA33B0522052002041B0222220007000C00010004000547E265AE1080779546762514110104076fa2e8770e748c3f6a68ed75000000ff08080500cacfa16d', 2: 235, 3: {14: 80, 11: 86}, 4: '{Y\\R', 6: 13, 7: {2: 4}, 8: str(game_version), 9: 2, 10: 1, 11: '0362625351'}, 10: str(group_id), 11: {1: 'IDC1', 2: 107, 3: reg}, 13: 'en', 16: '374f5219', 20: {1: 21}, 23: 'a_6534489873065906362', 24: 'https://dl-sg-production.freefiremobile.com/', 27: {1: 2, 2: 4}}}
-    return jxe_br_create_packet(jxe_br_create_proto(fields).hex(), _jxe_br_prefix(reg), key, iv)
+    return OM_br_create_packet(OM_br_create_proto(fields).hex(), _OM_br_prefix(reg), key, iv)
 
-def jxe_br_start_match(account_id, key, iv, region='BD'):
+def OM_br_start_match(account_id, key, iv, region='BD'):
     reg = str(region or 'BD').upper()
     fields = {1: 9, 2: {1: int(account_id), 7: {1: 'IDC1', 2: 410, 3: reg}}}
-    return jxe_br_create_packet(jxe_br_create_proto(fields).hex(), _jxe_br_prefix(reg), key, iv)
+    return OM_br_create_packet(OM_br_create_proto(fields).hex(), _OM_br_prefix(reg), key, iv)
 
-def jxe_br_get_team(account_id, key, iv):
-    return jxe_br_create_packet(jxe_br_create_proto({1: 72, 2: {1: int(account_id)}}).hex(), '0515', key, iv)
-KaWsAr_create_team = jxe_br_create_team
-KaWsAr_create_proto = jxe_br_create_proto
-KaWsAr_create_packet = jxe_br_create_packet
-_KaWsAr_br_prefix = _jxe_br_prefix
-KaWsAr_join_match = jxe_br_join_match
-KaWsAr_start_match = jxe_br_start_match
-KaWsAr_get_team = jxe_br_get_team
+def OM_br_get_team(account_id, key, iv):
+    return OM_br_create_packet(OM_br_create_proto({1: 72, 2: {1: int(account_id)}}).hex(), '0515', key, iv)
+KaWsAr_create_team = OM_br_create_team
+KaWsAr_create_proto = OM_br_create_proto
+KaWsAr_create_packet = OM_br_create_packet
+_KaWsAr_br_prefix = _OM_br_prefix
+KaWsAr_join_match = OM_br_join_match
+KaWsAr_start_match = OM_br_start_match
+KaWsAr_get_team = OM_br_get_team
 _REAL_CLIENT_PROFILE = {8: 'Android OS 14 / API-34 (UP1A.231005.007/E135FXXSEEZE2)', 9: 'Handheld', 12: 1672, 13: 750, 14: '338', 15: 'ARMv7 VFPv3 NEON | 2002 | 8', 16: 3702, 17: 'Mali-G52', 18: 'OpenGL ES 3.2 v1.r38p1-01bet0-mbs2v41_0.6d20ec041e51b2f2d25dfc265586ebe8', 24: 'Handheld', 25: 'samsung SM-E135F', 57: '7428b253defc164018c604a1ebbfebdf', 60: 52037, 61: 5355, 62: 3723, 63: 3, 64: 5483, 65: 52037, 66: 5483, 67: 52037, 74: '/data/app/~~yACsV8QOk9OexgajWQP30A==/com.dts.freefireth-Bi_wPVrrhYM2nYncc29q7Q==/lib/arm', 77: '7428b253defc164018c604a1ebbfebdf|/data/app/~~yACsV8QOk9OexgajWQP30A==/com.dts.freefireth-Bi_wPVrrhYM2nYncc29q7Q==/base.apk', 90: 'Khulna', 91: 'D', 94: 'KqsHT3Yeqo3RLRl8efNiL3aL/1SHwlSrtK0DwNAqdkNBQz70TeVy+icaIwuR3UK4b65Uf3IG5xBFEv0uu+jQZI+rOYCmNCsXjJT4QcZaYgoaaUGG', 96: '{"cur_rate":null,"support_etc2":false}', 104: 53792, 105: 1, 106: 'https://dl-bs.ggpolarbear.com/live/ABHotUpdates/|https://core-bs.ggpolarbear.com/live/ABHotUpdates/|6b2078db9d22dd98f8e9386a39af8462', 107: DEFAULT_VERCFG_SIGN}
 
 def _pb_encode_ordered(fields: Dict[int, Any]) -> bytes:
@@ -1461,19 +1562,9 @@ _OB56_108 = bytes.fromhex(
 def _build_real_login_fields(access_token, open_id, platform, client_version, dev=None, lang_code='en', region='BD', client_version_code=None) -> Dict[int, Any]:
     plat_str = str(platform)
     plat_int = int(platform) if str(platform).isdigit() else 4
-    reg = str(region or 'BD').upper()
+    reg = _canonical_region(region)
     prof = _get_region_profile(reg)
     f = dict(_REAL_CLIENT_PROFILE)
-    if reg == 'IND':
-        f.update({
-            8: prof['os_version'], 12: prof['screen_w'], 13: prof['screen_h'], 14: prof['dpi'],
-            15: prof['cpu_details'], 16: prof['mem_field_16'], 17: prof['gpu_renderer'], 18: prof['gpu_version'],
-            25: prof['model'], 57: prof['apk_hash'],
-            60: prof['mem_60'], 61: prof['mem_61'], 62: prof['mem_62'], 64: prof['mem_64'],
-            65: prof['mem_65'], 66: prof['mem_66'], 67: prof['mem_67'],
-            90: prof['city'], 91: prof['state'], 94: prof['memory_sig_94'], 104: prof['field_104'], 106: prof['hotfix_106'],
-        })
-    f[107] = _VERCFG_SIGN_CACHE.get(reg, prof.get('hotfix_hash_107') or DEFAULT_VERCFG_SIGN)
     if isinstance(dev, dict):
         if dev.get('system_software'):
             f[8] = str(dev['system_software'])
@@ -1506,14 +1597,37 @@ def _build_real_login_fields(access_token, open_id, platform, client_version, de
             br = str(dev.get('brand') or '').strip()
             md = str(dev['model']).strip()
             f[25] = md if not br or md.lower().startswith(br.lower()) else f'{br} {md}'
-    is_arm64 = 'ARM64' in str(f.get(15, '')).upper()
-    _app_dir = prof.get('app_dir') or '/data/app/~~yACsV8QOk9OexgajWQP30A==/com.dts.freefireth-Bi_wPVrrhYM2nYncc29q7Q=='
-    _lib_arch = 'arm64' if is_arm64 else 'arm'
+    dev_id = (dev or {}).get('unique_device_id') or f'Google|{uuid.uuid4()}'
+    area_pool = _REGIONAL_AREAS.get(reg, _REGIONAL_AREAS['BD'])
+    city_name, state_code = area_pool[abs(hash(str(dev_id))) % len(area_pool)]
     _eff_cv = '1.135.3'
     _eff_cvc = '2019121489'
-    f.update({3: str(datetime.now())[:-7], 4: 'free fire', 5: 1 if plat_str in ('1', '4') else plat_int, 7: _eff_cv, 11: 'CarrierDataNetwork', 19: (dev or {}).get('unique_device_id') or f'Google|{uuid.uuid4()}', 20: (dev or {}).get('client_ip') or '103.145.112.210', 21: lang_code, 22: str(open_id), 23: plat_str, 26: reg, 29: str(access_token), 30: 1, 42: 'Cellular', 73: 1 if reg != 'IND' else 3, 74: '/data/app/com.dts.freefireth-luEmAzOfnaLrcevaINXDzw==/lib/arm64' if reg != 'IND' else f'{_app_dir}/lib/{_lib_arch}', 76: 1 if reg != 'IND' else 3, 77: '2005116b63d621a3d42d55a46afff998|/data/app/com.dts.freefireth-luEmAzOfnaLrcevaINXDzw==/base.apk' if reg != 'IND' else f"{prof.get('apk_hash')}|{_app_dir}/base.apk", 78: 3, 79: 2, 81: '64', 83: _eff_cvc, 86: 'OpenGLES2', 87: 8191, 88: plat_int, 92: random.randint(8000, 18000), 93: 'android', 95: int(prof.get('storage_95', 111107)), 97: 1, 98: 1, 99: plat_str, 100: plat_str, 102: _OB56_102, 103: 1, 108: _OB56_108})
-    if reg != 'IND':
-        f.update({8: 'Android OS 14 / API-34 (UP1A.231005.007/E135FXXSEEZE2)', 10: 'airtel', 12: 1672, 13: 750, 14: '338', 15: 'ARMv7 VFPv3 NEON | 2002 | 8', 16: 3702, 17: 'Mali-G52', 18: 'OpenGL ES 3.2 v1.r38p1-01bet0-mbs2v41_0.6d20ec041e51b2f2d25dfc265586ebe8', 25: 'samsung SM-E135F', 41: 'airtel', 60: 52037, 61: 5355, 62: 3723, 63: 3, 64: 5483, 65: 52037, 66: 5483, 67: 52037, 94: 'KqsHT3Yeqo3RLRl8efNiL3aL/1SHwlSrtK0DwNAqdkNBQz70TeVy+icaIwuR3UK4b65Uf3IG5xBFEv0uu+jQZI+rOYCmNCsXjJT4QcZaYgoaaUGG', 96: '{"cur_rate":null,"support_etc2":false}', 104: 53792, 106: 'https://dl-bs.ggpolarbear.com/live/ABHotUpdates/|https://core-bs.ggpolarbear.com/live/ABHotUpdates/|6a424c8e961f5b2ca2bb70259b5a2685', 107: '1.d730388340c30660'})
+    _cip = str((dev or {}).get('client_ip') or '')
+    if (not _cip) or _cip == 'direct' or (reg in ('ME', 'BR', 'NA', 'US', 'SAC', 'EUROPE', 'CIS', 'RU') and _cip.startswith(('103.', '27.', '202.', '110.'))):
+        _cip = _get_regional_ip(reg)
+    f.update({
+        3: str(datetime.now())[:-7], 4: 'free fire', 5: 1 if plat_str in ('1', '4') else plat_int,
+        7: _eff_cv, 11: 'CarrierDataNetwork', 19: dev_id, 20: _cip,
+        21: lang_code, 22: str(open_id), 23: plat_str, 26: reg, 29: str(access_token), 30: 1,
+        42: 'Cellular', 73: 1, 74: '/data/app/com.dts.freefireth-luEmAzOfnaLrcevaINXDzw==/lib/arm64',
+        76: 1, 77: '2005116b63d621a3d42d55a46afff998|/data/app/com.dts.freefireth-luEmAzOfnaLrcevaINXDzw==/base.apk',
+        78: 3, 79: 2, 81: '64', 83: _eff_cvc, 85: 3, 86: 'OpenGLES2', 87: 8191, 88: plat_int,
+        90: city_name, 91: state_code, 92: random.randint(8000, 18000), 93: 'android',
+        95: int(prof.get('storage_95', 111107)), 97: 1, 98: 1, 99: plat_str, 100: plat_str,
+        102: _OB56_102, 103: 1,
+        106: 'https://dl-bs.ggpolarbear.com/live/ABHotUpdates/|https://core-bs.ggpolarbear.com/live/ABHotUpdates/|6a424c8e961f5b2ca2bb70259b5a2685',
+        107: DEFAULT_VERCFG_SIGN, 108: _OB56_108,
+    })
+    if reg == 'IND':
+        f.update({
+            57: 'dd9d4c174e0472d34b7fd34bd5924bc9',
+            73: 3,
+            74: '/data/app/~~OlJmIW-Yzl-44x2WnJP4Nw==/com.garena.game.ffi-_eDk_pQQMiFk1YUeqwJBvQ==/lib/arm64',
+            76: 3,
+            77: 'dd9d4c174e0472d34b7fd34bd5924bc9|/data/app/~~OlJmIW-Yzl-44x2WnJP4Nw==/com.garena.game.ffi-_eDk_pQQMiFk1YUeqwJBvQ==/base.apk',
+            106: 'https://dl-tata.freefireind.in/live/ABHotUpdates/|https://core-tata.freefireind.in/live/ABHotUpdates/|dff941d41e6e3a9e76f05ed71fdc8d87',
+            107: DEFAULT_VERCFG_SIGN,
+        })
     return f
 
 async def get_payload(access_token, open_id, platform, version, lang_code='en', region='ID', uid_hint=None, client_version_code=None):
@@ -1643,13 +1757,13 @@ def _check_majorlogin_ban(proto, raw_bytes: bytes=b'') -> bool:
     status = getattr(proto, 'status', None) or getattr(proto, 'error_code', None)
     if status in _BAN_STATUS:
         return True
-    _BAN_WORDS = ('protection bypass', 'ban', 'suspend', 'frozen', 'terminat', 'block', 'disabled', 'restricted', 'abnormal data', 'abnormal_game_client')
+    _BAN_WORDS = ('protection bypass', 'ban', 'suspend', 'frozen', 'terminat', 'block', 'disabled', 'restricted', 'abnormal data', 'abnormal_game_client', 'modifier')
     msg = str(getattr(proto, 'error_msg', '') or getattr(proto, 'msg', '') or '').lower()
     if any((w in msg for w in _BAN_WORDS)):
         return True
     if raw_bytes:
         low_raw = raw_bytes.decode('latin1', errors='ignore').lower()
-        if any((w in low_raw for w in ('protection bypass', 'suspended', 'account banned', 'frozen', 'abnormal data', 'abnormal_game_client'))):
+        if any((w in low_raw for w in ('protection bypass', 'suspended', 'account banned', 'frozen', 'abnormal data', 'abnormal_game_client', 'modifiers'))):
             return True
     return False
 
@@ -1849,7 +1963,7 @@ BR_HEX = '12ff093a111a064555524f50450a044944433110aa013a101a064555524f50450a0449
 async def start_game_battle_royale(region, client_version, writer, key, iv):
     packet = bytes.fromhex(BR_HEX)
     try:
-        proto = JXE_X.StartMatch()
+        proto = OM_X.StartMatch()
         proto.ParseFromString(packet)
         if hasattr(proto.main, 'region_list') and len(proto.main.region_list) > 0:
             proto.main.region_list[0].region = region
@@ -3385,7 +3499,7 @@ class _UDPShardCoordinator:
                     p = self._ctx.Process(
                         target=_udp_shard_process_main,
                         args=(sid, cq, self._evt_q),
-                        name=f'JXE-UDP-Shard-{sid}',
+                        name=f'OM-UDP-Shard-{sid}',
                         daemon=True,
                     )
                     p.start()
@@ -3404,7 +3518,7 @@ class _UDPShardCoordinator:
                         p = self._ctx.Process(
                             target=_udp_shard_process_main,
                             args=(idx, cq, self._evt_q),
-                            name=f'JXE-UDP-Shard-{idx}',
+                            name=f'OM-UDP-Shard-{idx}',
                             daemon=True,
                         )
                         p.start()
@@ -3561,7 +3675,11 @@ class _UDPShardCoordinator:
     async def run_match(self, server_ip_port, thunder, sharma, udp_key, match_code, account_id, player_region, client_version, key, iv, match_index, on_match_complete=None, bot_uid=None):
         global _GLOBAL_SHARD_LIVE
         loop = asyncio.get_running_loop()
-        self.ensure_started(loop)
+        try:
+            self.ensure_started(loop)
+        except Exception as _shard_err:
+            print_warning(f'[SHARD] Fallback to local UDP task ({_shard_err})')
+            return await play_game(server_ip_port, thunder, sharma, udp_key, match_code, account_id, player_region, client_version, key, iv, match_index=match_index, on_match_complete=on_match_complete, bot_uid=bot_uid, sharded_worker=False)
         uid_str = str(account_id)
         stat_uid = str(bot_uid or account_id)
         shard = min(self._shards, key=lambda s: (s['load'], s['id']))
@@ -3654,19 +3772,22 @@ def _get_region_from_jwt(jwt_token):
         return 'ID'
 
 def _get_region_url(region):
-    r = str(region or '').upper()
+    r = _canonical_region(region)
     if r == 'IND':
         return 'https://clientbp.freefireind.in'
-    if r in ('BR', 'US', 'NA'):
+    if r in ('BR', 'US', 'NA', 'SAC'):
         return 'https://client.us.freefiremobile.com'
     return 'https://clientbp.ppmainecoonghj.com'
 
 def _normalize_server_url(url, region=''):
-    r = str(region or '').upper()
+    r = _canonical_region(region)
     u = str(url or '').strip().rstrip('/')
     if r == 'IND':
         if not u or 'client.ind.freefiremobile.com' in u or 'ppmainecoonghj.com' in u:
             return 'https://clientbp.freefireind.in'
+    elif r in ('BR', 'US', 'NA', 'SAC'):
+        if not u or 'ppmainecoonghj.com' in u:
+            return 'https://client.us.freefiremobile.com'
     return u or _get_region_url(r)
 
 def _create_clan_payload(clan_id):
@@ -3916,6 +4037,7 @@ async def _handle_team_invite(hex_data, pl, uid_str, current_account_data, curre
                 else:
                     async with ts['lock']:
                         _now_qcd = time.time()
+                        ts['queue_acked'] = False
                         ts['queue_cooldown_at'] = _now_qcd
                         ts['last_cooldown_rx_at'] = _now_qcd
                         ts['queue_cooldown_seen'] = True
@@ -3965,6 +4087,15 @@ async def _handle_team_invite(hex_data, pl, uid_str, current_account_data, curre
                 pass
             if left_any and uid_str == ldr_uid and ts.get('searching'):
                 await _trigger_squad_restart(ts, 'Member left during search (05200d) -> rebuilding team')
+            return False
+        if _sub_cmd == 9 and _err_code in (None, 0) and TEAM_MODE:
+            async with ts['lock']:
+                ts['queue_acked'] = True
+                ts['queue_cooldown_at'] = 0.0
+                ts['queue_cooldown_seen'] = False
+            _qaev9 = ts.get('queue_ack_event')
+            if _qaev9 is not None:
+                _qaev9.set()
             return False
         if _sub_cmd is not None and _sub_cmd not in (1, 3, 6, 12):
             # Ignore 052008 (member join broadcast handled via 052006 roster), 052020 (subcmd=32 old team sync), 052010 (subcmd=16) so old team codes cannot poison state
@@ -4258,66 +4389,90 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
     async def _team_coordinator(my_epoch: int, _team_active: dict = None):
         if _team_active is None:
             _team_active = {'flag': True}
+        req_bots = _resolve_req_bots(ts)
+        req_sz = _resolve_req_team_size(ts)
         try:
-            wait_log_at = time.time()
-            peers_ev = asyncio.Event()
-            async with ts['lock']:
-                ts['peers_event'] = peers_ev
+            wait_log_at = time.time() - 12.0
+            ldr_missing_since = None
             while _team_active['flag']:
                 if bot_state.is_paused(uid_str) or ts.get('epoch') != my_epoch:
                     return
                 async with ts['lock']:
-                    n = len(ts['peers'])
+                    peers_ev = ts.get('peers_event')
+                    if peers_ev is None:
+                        peers_ev = asyncio.Event()
+                        ts['peers_event'] = peers_ev
+                    online_peers = [p for p in ts['peers'].keys() if not bot_state.is_paused(p)]
+                    cur_ldr = ts.get('leader_uid')
+                    if online_peers and (cur_ldr not in online_peers):
+                        now_chk = time.time()
+                        if cur_ldr is None or (ldr_missing_since is not None and now_chk - ldr_missing_since >= 1.5):
+                            promoted = min(online_peers)
+                            ts['leader_uid'] = promoted
+                            if len(online_peers) >= req_bots:
+                                ts['fixed_leader'] = promoted
+                            ldr_missing_since = None
+                            if promoted == uid_str:
+                                print_info(f'[SQUAD] Leader failover -> promoted {promoted}')
+                        elif ldr_missing_since is None:
+                            ldr_missing_since = now_chk
+                    else:
+                        ldr_missing_since = None
+                    n = len(online_peers)
                     is_leader = ts['leader_uid'] == uid_str
-                if is_leader and n >= TEAM_BOTS:
-                    break
-                elif is_leader and time.time() - wait_log_at >= 15.0:
-                    print_info(f'[SQUAD] Waiting for full squad ({n}/{TEAM_BOTS} online) before creating team...')
-                    wait_log_at = time.time()
-                try:
-                    await asyncio.wait_for(peers_ev.wait(), timeout=0.04 if is_leader else 0.08)
-                except asyncio.TimeoutError:
-                    pass
-            if not _team_active['flag'] or ts.get('epoch') != my_epoch:
-                return
-            hold_logged = False
-            while MAX_CONCURRENT_MATCHES > 0 and _team_active['flag'] and (ts.get('epoch') == my_epoch):
-                if bot_state.is_paused(uid_str):
-                    return
-                async with ts['lock']:
-                    is_leader = ts['leader_uid'] == uid_str
-                if not is_leader:
-                    await asyncio.sleep(1.5)
-                    continue
-                _am = await _get_match_count(uid_str)
-                if _am < MAX_CONCURRENT_MATCHES:
-                    sync_wait_end = time.time() + 4.0
-                    while _team_active['flag'] and ts.get('epoch') == my_epoch and (time.time() < sync_wait_end):
-                        async with ts['lock']:
-                            peer_ids = [p for p in ts['peers'].keys() if p != uid_str]
-                        if not peer_ids:
-                            break
-                        all_peers_ready = True
-                        for _p in peer_ids:
-                            if await _get_match_count(_p) >= MAX_CONCURRENT_MATCHES:
-                                all_peers_ready = False
+                if is_leader and n >= req_bots:
+                    if MAX_CONCURRENT_MATCHES > 0:
+                        hold_logged = False
+                        while MAX_CONCURRENT_MATCHES > 0 and _team_active['flag'] and (ts.get('epoch') == my_epoch):
+                            if bot_state.is_paused(uid_str):
+                                return
+                            async with ts['lock']:
+                                is_leader = ts['leader_uid'] == uid_str
+                            if not is_leader:
                                 break
-                        if all_peers_ready:
-                            break
-                        await asyncio.sleep(0.4)
-                    break
-                if not hold_logged:
-                    print_info(f'[SQUAD] {uid_str} holding at {_am}/{MAX_CONCURRENT_MATCHES} live matches')
-                    hold_logged = True
-                await asyncio.sleep(2.0)
+                            _am = await _get_match_count(uid_str)
+                            if _am < MAX_CONCURRENT_MATCHES:
+                                sync_wait_end = time.time() + 4.0
+                                while _team_active['flag'] and ts.get('epoch') == my_epoch and (time.time() < sync_wait_end):
+                                    async with ts['lock']:
+                                        peer_ids = [p for p in ts['peers'].keys() if p != uid_str]
+                                    if not peer_ids:
+                                        break
+                                    all_peers_ready = True
+                                    for _p in peer_ids:
+                                        if await _get_match_count(_p) >= MAX_CONCURRENT_MATCHES:
+                                            all_peers_ready = False
+                                            break
+                                    if all_peers_ready:
+                                        break
+                                    await asyncio.sleep(0.4)
+                                break
+                            if not hold_logged:
+                                print_info(f'[SQUAD] {uid_str} holding at {_am}/{MAX_CONCURRENT_MATCHES} live matches')
+                                hold_logged = True
+                            await asyncio.sleep(2.0)
+                        if not _team_active['flag'] or ts.get('epoch') != my_epoch:
+                            return
+                    async with ts['lock']:
+                        n = len([p for p in ts['peers'].keys() if not bot_state.is_paused(p)])
+                        still_leader = ts['leader_uid'] == uid_str
+                    if still_leader and n >= req_bots:
+                        break
+                    continue
+                elif is_leader and time.time() - wait_log_at >= 10.0:
+                    print_info(f'[SQUAD] Waiting for full squad ({n}/{req_bots} online) before creating team...')
+                    wait_log_at = time.time()
+                if not is_leader or peers_ev.is_set():
+                    await asyncio.sleep(0.25 if not is_leader else 0.04)
+                else:
+                    try:
+                        await asyncio.wait_for(peers_ev.wait(), timeout=0.04 if is_leader else 0.08)
+                    except asyncio.TimeoutError:
+                        pass
             if not _team_active['flag'] or ts.get('epoch') != my_epoch:
                 return
-            async with ts['lock']:
-                n = len(ts['peers'])
-                if ts['leader_uid'] != uid_str or n < TEAM_BOTS:
-                    return
             await asyncio.sleep(TEAM_READY_DELAY)
-            print_info(f'[SQUAD] Forming team ({n}/{TEAM_BOTS} online) · Leader: {uid_str}')
+            print_info(f'[SQUAD] Forming team ({n}/{req_bots} online) · Leader: {uid_str}')
             own_id_num = None
             if current_account_data:
                 own_id_num = current_account_data.get('account_id')
@@ -4340,9 +4495,12 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                     ts['all_ready_event'] = asyncio.Event()
                     ts['queue_acked'] = False
                     ts['queue_cooldown_at'] = 0.0
+                    ts['last_cooldown_rx_at'] = 0.0
                     ts['queue_cooldown_seen'] = False
                     ts['server_in_match_hold'] = False
                     ts['queue_ack_event'] = asyncio.Event()
+                    ts['ready_seq'] = 0
+                    ts['ready_seq_event'] = asyncio.Event()
                     ts['resent_sm_epoch'] = -1
                     ts['team_code_event'] = tc_ev
                     ts['create_failed_event'] = cf_ev
@@ -4418,8 +4576,8 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                     if not _team_active['flag'] or ts.get('epoch') != my_epoch or bot_state.is_paused(uid_str):
                         break
                     cnt = await _team_member_count(ts=ts)
-                    if cnt >= TEAM_SIZE:
-                        print_success(f'[SQUAD] Full team ({cnt}/{TEAM_SIZE}) ready!')
+                    if cnt >= req_sz:
+                        print_success(f'[SQUAD] Full team ({cnt}/{req_sz}) ready!')
                         break
                     if cnt <= 1 and (time.time() - invite_start) >= 4.5:
                         break
@@ -4467,7 +4625,9 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             if DEBUG_TEAM_PACKETS:
                                 print_warning(f'[SQUAD] invite flush err: {e}')
                     if sent_any and (cycle == 1 or cycle % 4 == 0):
-                        print_info(f'[SQUAD] Sent invites -> {cnt}/{TEAM_SIZE} joined (cycle #{cycle})')
+                        print_info(f'[SQUAD] Sent invites -> {cnt}/{req_sz} joined (cycle #{cycle})')
+                    if ready_ev.is_set():
+                        ready_ev.clear()
                     try:
                         await asyncio.wait_for(ready_ev.wait(), timeout=TEAM_INVITE_CYCLE_WAIT)
                     except asyncio.TimeoutError:
@@ -4479,30 +4639,63 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                 heartbeat_stop.set()
                 if not hb_task.done():
                     hb_task.cancel()
-            if final_cnt < TEAM_SIZE:
+            if final_cnt < req_sz:
                 if _team_active['flag'] and ts.get('epoch') == my_epoch:
-                    await _trigger_squad_restart(ts, f'Incomplete squad ({final_cnt}/{TEAM_SIZE}) -> auto-rebuilding team', rotate_leader=True)
+                    await _trigger_squad_restart(ts, f'Incomplete squad ({final_cnt}/{req_sz}) -> auto-rebuilding team', rotate_leader=True)
                 return
             conf_ev = ts.get('confirmed_event')
             async with ts['members_lock']:
                 conf_cnt = len(ts.get('confirmed_members', set()))
-            if conf_cnt < TEAM_SIZE and conf_ev is not None:
+            if conf_cnt < req_sz and conf_ev is not None:
                 try:
-                    await asyncio.wait_for(conf_ev.wait(), timeout=0.5)
+                    await asyncio.wait_for(conf_ev.wait(), timeout=1.5)
                 except asyncio.TimeoutError:
                     pass
                 async with ts['members_lock']:
                     conf_set = set(ts.get('confirmed_members', set()))
                     conf_cnt = len(conf_set)
-                    if conf_cnt < TEAM_SIZE:
+                    if conf_cnt < req_sz:
                         ts['members'] = set(conf_set)
-                if conf_cnt < TEAM_SIZE:
+                if conf_cnt < req_sz:
                     if _team_active['flag'] and ts.get('epoch') == my_epoch:
-                        await _trigger_squad_restart(ts, f'Unconfirmed squad ({conf_cnt}/{TEAM_SIZE}) -> auto-rebuilding team', rotate_leader=True)
+                        await _trigger_squad_restart(ts, f'Unconfirmed squad ({conf_cnt}/{req_sz}) -> auto-rebuilding team', rotate_leader=True)
                     return
             search_logged = False
             incomplete_since = None
             last_start_sent_at = 0.0
+            cd_retries = 0
+
+            async def _sync_reready_and_start(oid_val):
+                async with ts['members_lock']:
+                    ts.setdefault('ready_members', set()).clear()
+                async with ts['lock']:
+                    ts['all_ready_event'] = asyncio.Event()
+                    ts['ready_seq'] = int(ts.get('ready_seq', 0)) + 1
+                    old_rsev = ts.get('ready_seq_event')
+                    ts['ready_seq_event'] = asyncio.Event()
+                    if old_rsev is not None:
+                        old_rsev.set()
+                    ts['queue_cooldown_at'] = 0.0
+                    ts['pk_code'] = None
+                try:
+                    if _writer_ref['w'] and (not _writer_ref['w'].is_closing()):
+                        _writer_ref['w'].write(ready_for_game(int(oid_val), current_key, current_iv, region=account_region))
+                        await _writer_ref['w'].drain()
+                        await _team_member_mark_ready(uid_str, ts=ts)
+                except Exception as e:
+                    if DEBUG_TEAM_PACKETS:
+                        print_warning(f'[SQUAD] ready err: {e}')
+                _arev_r = ts.get('all_ready_event')
+                if _arev_r is not None and (not _arev_r.is_set()):
+                    try:
+                        await asyncio.wait_for(_arev_r.wait(), timeout=0.45)
+                    except asyncio.TimeoutError:
+                        pass
+                await asyncio.sleep(0.03)
+                if _writer_ref['w'] and (not _writer_ref['w'].is_closing()):
+                    _writer_ref['w'].write(start_match_team(int(oid_val), current_key, current_iv, region=account_region))
+                    await _writer_ref['w'].drain()
+
             while _team_active['flag'] and ts.get('epoch') == my_epoch:
                 try:
                     if bot_state.is_paused(uid_str):
@@ -4517,17 +4710,18 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         if ts['leader_uid'] != uid_str:
                             break
                     _tcnt = await _team_member_count(ts=ts)
-                    if _tcnt < TEAM_SIZE:
+                    if _tcnt < req_sz:
                         if incomplete_since is None:
                             incomplete_since = time.time()
                         elif time.time() - incomplete_since >= 2.0:
-                            await _trigger_squad_restart(ts, f'Member dropped ({_tcnt}/{TEAM_SIZE}) -> auto-rebuilding team')
+                            await _trigger_squad_restart(ts, f'Member dropped ({_tcnt}/{req_sz}) -> auto-rebuilding team')
                             break
                         await asyncio.sleep(0.5)
                         continue
                     incomplete_since = None
                     now_t = time.time()
                     if not ts.get('searching'):
+                        cd_retries = 0
                         oid = current_account_data.get('account_id', own_id_num) if current_account_data else own_id_num
                         try:
                             rdy = ready_for_game(int(oid), current_key, current_iv, region=account_region)
@@ -4545,11 +4739,12 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             except asyncio.TimeoutError:
                                 pass
                         await asyncio.sleep(0.05)
-                        if await _team_member_count(ts=ts) < TEAM_SIZE:
+                        if await _team_member_count(ts=ts) < req_sz:
                             continue
                         async with ts['lock']:
                             ts['queue_acked'] = False
                             ts['queue_ack_event'] = asyncio.Event()
+                            ts['pk_code'] = None
                         sm = start_match_team(int(oid), current_key, current_iv, region=account_region)
                         if _writer_ref['w'] and (not _writer_ref['w'].is_closing()):
                             _writer_ref['w'].write(sm)
@@ -4563,7 +4758,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                 if ts.get('search_started_at') is None:
                                     ts['search_started_at'] = now_s
                             if not search_logged:
-                                print_info(f'[SEARCH] [{_grp_lbl}] Searching BR Ranked match ({current_search_region}, 4/4 squad, {int(MATCH_SEARCH_TIMEOUT)}s timeout)...')
+                                print_info(f'[SEARCH] [{_grp_lbl}] Searching BR Ranked match ({current_search_region}, {req_sz}/{req_sz} squad, {int(MATCH_SEARCH_TIMEOUT)}s timeout)...')
                                 search_logged = True
                             try:
                                 for _puid in list(ts['peers'].keys()):
@@ -4580,7 +4775,6 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             ts['search_started_at'] = None
                         print_info(f'[SQUAD] Server reports active match (051809) -> holding cleanly ({_am_hold} live) until match finishes')
                         _saw_live = _am_hold > 0
-                        _probe_t = time.time()
                         while _team_active['flag'] and ts.get('epoch') == my_epoch and not bot_state.is_paused(uid_str):
                             await asyncio.sleep(1.0 if _saw_live else 2.0)
                             async with ts['lock']:
@@ -4592,61 +4786,131 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     break
                             if _any_live:
                                 _saw_live = True
-                                if MAX_CONCURRENT_MATCHES <= 0 and (time.time() - _probe_t >= 12.0):
-                                    _probe_t = time.time()
-                                    break
                                 continue
                             break
                         async with ts['lock']:
                             ts['server_in_match_hold'] = False
                             ts['queue_acked'] = False
                             ts['queue_cooldown_at'] = 0.0
+                            ts['last_cooldown_rx_at'] = 0.0
+                            ts['queue_cooldown_seen'] = False
                             ts['resent_sm_epoch'] = -1
                         if not _team_active['flag'] or ts.get('epoch') != my_epoch or bot_state.is_paused(uid_str):
                             break
                         oid = current_account_data.get('account_id', own_id_num) if current_account_data else own_id_num
                         try:
-                            if _writer_ref['w'] and (not _writer_ref['w'].is_closing()):
-                                _writer_ref['w'].write(ready_for_game(int(oid), current_key, current_iv, region=account_region))
-                                _writer_ref['w'].write(start_match_team(int(oid), current_key, current_iv, region=account_region))
-                                await _writer_ref['w'].drain()
-                                last_start_sent_at = time.time()
-                                now_s2 = asyncio.get_running_loop().time()
-                                _search_started_at['t'] = now_s2
-                                async with ts['lock']:
-                                    ts['searching'] = True
-                                    ts['search_started_at'] = now_s2
-                                print_info(f'[SEARCH] [{_grp_lbl}] Active match ended -> searching next BR Ranked match ({current_search_region}, 4/4 squad)...')
+                            await _sync_reready_and_start(oid)
+                            last_start_sent_at = time.time()
+                            now_s2 = asyncio.get_running_loop().time()
+                            _search_started_at['t'] = now_s2
+                            async with ts['lock']:
+                                ts['searching'] = True
+                                ts['search_started_at'] = now_s2
+                            print_info(f'[SEARCH] [{_grp_lbl}] Active match ended -> searching next BR Ranked match ({current_search_region}, 4/4 squad)...')
                         except Exception:
                             pass
                     elif not ts.get('queue_acked') and not ts.get('pk_code') and last_start_sent_at > 0.0:
                         _cd_at = float(ts.get('queue_cooldown_at', 0.0) or 0.0)
-                        _last_rx = float(ts.get('last_cooldown_rx_at', 0.0) or 0.0)
-                        _cd_seen = bool(ts.get('queue_cooldown_seen', False)) and (_last_rx > 0.0 and (time.time() - _last_rx) < 10.0)
                         _q_age = time.time() - last_start_sent_at
-                        _any_live_match = await _get_match_count(uid_str) > 0
-                        if not _any_live_match:
-                            async with ts['lock']:
-                                _pids_q = list(ts['peers'].keys())
-                            for _pq in _pids_q:
-                                if await _get_match_count(_pq) > 0:
-                                    _any_live_match = True
-                                    break
-                        if _cd_at > 0.0 or (MAX_CONCURRENT_MATCHES <= 0 and (_any_live_match or _cd_seen)):
-                            _poll_gap = 2.5 if _cd_at > 0.0 else 3.0
-                            if _q_age >= _poll_gap:
-                                oid = current_account_data.get('account_id', own_id_num) if current_account_data else own_id_num
+                        if _cd_at > 0.0:
+                            _any_live_cd = await _get_match_count(uid_str) > 0
+                            if not _any_live_cd:
                                 async with ts['lock']:
-                                    ts['ready_seq'] = int(ts.get('ready_seq', 0)) + 1
+                                    _pids_cd = list(ts['peers'].keys())
+                                for _pcd in _pids_cd:
+                                    if await _get_match_count(_pcd) > 0:
+                                        _any_live_cd = True
+                                        break
+                            if _any_live_cd:
+                                _am_cd = await _get_match_count(uid_str)
+                                _search_started_at['t'] = None
+                                async with ts['lock']:
+                                    ts['server_in_match_hold'] = True
+                                    ts['searching'] = False
+                                    ts['search_started_at'] = None
                                     ts['queue_cooldown_at'] = 0.0
-                                    if not _any_live_match and _cd_at == 0.0 and _last_rx > 0.0 and (time.time() - _last_rx) >= 10.0:
-                                        ts['queue_cooldown_seen'] = False
-                                await asyncio.sleep(0.05)
+                                    _mdev = ts.get('match_done_event')
+                                    if _mdev is None:
+                                        _mdev = asyncio.Event()
+                                        ts['match_done_event'] = _mdev
+                                    _mdev.clear()
+                                print_info(f'[SQUAD] Server returned 051809 (active match {_am_cd} live) -> holding 4/4 squad cleanly & probing until slot opens')
+                                _last_probe = time.time()
+                                while _team_active['flag'] and ts.get('epoch') == my_epoch and not bot_state.is_paused(uid_str):
+                                    _mdev_w = ts.get('match_done_event')
+                                    if _mdev_w is not None:
+                                        try:
+                                            await asyncio.wait_for(_mdev_w.wait(), timeout=1.5)
+                                            _mdev_w.clear()
+                                        except asyncio.TimeoutError:
+                                            pass
+                                    else:
+                                        await asyncio.sleep(1.5)
+                                    async with ts['lock']:
+                                        _pids_chk = list(ts['peers'].keys()) or [uid_str]
+                                    _still_live = False
+                                    for _pu_c in _pids_chk:
+                                        if await _get_match_count(_pu_c) > 0:
+                                            _still_live = True
+                                            break
+                                    if not _still_live:
+                                        break
+                                    if time.time() - _last_probe >= 12.0:
+                                        _last_probe = time.time()
+                                        oid_p = current_account_data.get('account_id', own_id_num) if current_account_data else own_id_num
+                                        async with ts['lock']:
+                                            ts['queue_acked'] = False
+                                            ts['queue_cooldown_at'] = 0.0
+                                        try:
+                                            await _sync_reready_and_start(oid_p)
+                                        except Exception:
+                                            pass
+                                        await asyncio.sleep(1.0)
+                                        if ts.get('queue_acked') or ts.get('pk_code') or not ts.get('server_in_match_hold'):
+                                            break
+                                async with ts['lock']:
+                                    _already_q = bool(ts.get('queue_acked'))
+                                    _already_pk = bool(ts.get('pk_code'))
+                                    ts['server_in_match_hold'] = False
+                                    ts['queue_cooldown_at'] = 0.0
+                                    ts['last_cooldown_rx_at'] = 0.0
+                                    ts['queue_cooldown_seen'] = False
+                                    if not _already_q:
+                                        ts['queue_acked'] = False
+                                cd_retries = 0
+                                if not _team_active['flag'] or ts.get('epoch') != my_epoch or bot_state.is_paused(uid_str):
+                                    break
+                                if _already_pk:
+                                    continue
+                                if _already_q:
+                                    last_start_sent_at = time.time()
+                                    now_s3 = asyncio.get_running_loop().time()
+                                    _search_started_at['t'] = now_s3
+                                    async with ts['lock']:
+                                        ts['searching'] = True
+                                        ts['search_started_at'] = now_s3
+                                    print_info(f'[SEARCH] [{_grp_lbl}] Slot opened -> searching next BR Ranked match ({current_search_region}, {req_sz}/{req_sz} squad)...')
+                                    continue
+                                oid = current_account_data.get('account_id', own_id_num) if current_account_data else own_id_num
                                 try:
-                                    if _writer_ref['w'] and (not _writer_ref['w'].is_closing()):
-                                        _writer_ref['w'].write(ready_for_game(int(oid), current_key, current_iv, region=account_region))
-                                        _writer_ref['w'].write(start_match_team(int(oid), current_key, current_iv, region=account_region))
-                                        await _writer_ref['w'].drain()
+                                    await _sync_reready_and_start(oid)
+                                    last_start_sent_at = time.time()
+                                    now_s3 = asyncio.get_running_loop().time()
+                                    _search_started_at['t'] = now_s3
+                                    async with ts['lock']:
+                                        ts['searching'] = True
+                                        ts['search_started_at'] = now_s3
+                                    print_info(f'[SEARCH] [{_grp_lbl}] Slot ready -> searching next BR Ranked match ({current_search_region}, {req_sz}/{req_sz} squad)...')
+                                except Exception:
+                                    pass
+                            elif _q_age >= 3.0:
+                                cd_retries += 1
+                                if cd_retries >= 4:
+                                    await _trigger_squad_restart(ts, 'Queue cooldown (051809) persisted -> rebuilding team', rotate_leader=True)
+                                    break
+                                oid = current_account_data.get('account_id', own_id_num) if current_account_data else own_id_num
+                                try:
+                                    await _sync_reready_and_start(oid)
                                 except Exception:
                                     pass
                                 now_cd = asyncio.get_running_loop().time()
@@ -4654,20 +4918,13 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                 async with ts['lock']:
                                     ts['search_started_at'] = now_cd
                                 last_start_sent_at = time.time()
-                        elif 2.5 <= _q_age < 8.0 and ts.get('resent_sm_epoch') != my_epoch:
-                            ts['resent_sm_epoch'] = my_epoch
+                        elif _q_age >= 10.0:
                             oid = current_account_data.get('account_id', own_id_num) if current_account_data else own_id_num
                             try:
-                                if _writer_ref['w'] and (not _writer_ref['w'].is_closing()):
-                                    _writer_ref['w'].write(ready_for_game(int(oid), current_key, current_iv, region=account_region))
-                                    _writer_ref['w'].write(start_match_team(int(oid), current_key, current_iv, region=account_region))
-                                    await _writer_ref['w'].drain()
+                                await _sync_reready_and_start(oid)
                             except Exception:
                                 pass
                             last_start_sent_at = time.time()
-                        elif _q_age >= 8.0:
-                            await _trigger_squad_restart(ts, 'No 0300 queue ACK -> rebuilding team', rotate_leader=True)
-                            break
                 except Exception as e:
                     if DEBUG_TEAM_PACKETS:
                         print_warning(f'[SQUAD] start err: {e}')
@@ -4680,6 +4937,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
     async def _member_match_trigger(my_epoch: int, _team_active: dict = None):
         if _team_active is None:
             _team_active = {'flag': True}
+        req_sz = _resolve_req_team_size(ts)
         try:
             while _team_active['flag'] and ts.get('epoch') == my_epoch:
                 async with ts['lock']:
@@ -4708,10 +4966,10 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         continue
                     async with ts['members_lock']:
                         _conf_cnt = len(ts.get('confirmed_members', set()))
-                    if _conf_cnt < TEAM_SIZE:
+                    if _conf_cnt < req_sz:
                         last_ready_sent_at = 0.0
                         _cev = ts.get('confirmed_event')
-                        if _cev is not None:
+                        if _cev is not None and (not _cev.is_set()):
                             try:
                                 await asyncio.wait_for(_cev.wait(), timeout=0.2)
                             except asyncio.TimeoutError:
@@ -4741,7 +4999,14 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     print_warning(f'[SQUAD] member ready err: {e}')
                 except Exception:
                     pass
-                await asyncio.sleep(0.25)
+                _rsev = ts.get('ready_seq_event')
+                if _rsev is not None and (not _rsev.is_set()) and int(ts.get('ready_seq', 0)) == last_ready_seq:
+                    try:
+                        await asyncio.wait_for(_rsev.wait(), timeout=0.25)
+                    except asyncio.TimeoutError:
+                        pass
+                elif int(ts.get('ready_seq', 0)) == last_ready_seq:
+                    await asyncio.sleep(0.1)
         except asyncio.CancelledError:
             raise
         except Exception:
@@ -4753,6 +5018,9 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
             team_coord_task = None
             member_trigger_task = None
             conn_team_active = {'flag': True}
+            _req_bots = _resolve_req_bots(ts)
+            _req_sz = _resolve_req_team_size(ts)
+            _use_squad = TEAM_MODE and _req_sz > 1
             try:
                 if bot_state.is_paused(uid_str) or ts.get('search_stopped'):
                     try:
@@ -4853,7 +5121,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             break
                 gateway_ping_task = asyncio.create_task(func_gateway_keepalive())
                 sent_reconnect_leave = False
-                if TEAM_MODE and reconnect_count_total > 0:
+                if _use_squad and reconnect_count_total > 0:
                     try:
                         _oid_pre = current_account_data.get('account_id', uid_str) if current_account_data else uid_str
                         writer.write(leave_team(int(_oid_pre), current_key, current_iv, region=account_region))
@@ -4878,20 +5146,22 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                 async with ts['lock']:
                     my_epoch = int(ts.get('epoch', 0))
                     ts['peers'][uid_str] = {'conn_id': _conn_id, 'epoch': my_epoch, 'writer': writer, 'data': current_account_data, 'key': current_key, 'iv': current_iv}
-                    if len(ts['peers']) >= TEAM_BOTS:
+                    if len(ts['peers']) >= _req_bots:
                         _pev = ts.get('peers_event')
                         if _pev is not None:
                             _pev.set()
                     ts.setdefault('known_uids', set()).add(uid_str)
-                    if ts.get('fixed_leader'):
+                    _fl = ts.get('fixed_leader')
+                    if _fl and _fl in ts['peers']:
+                        ts['leader_uid'] = _fl
+                    elif len(ts['known_uids']) >= _req_bots and (not _fl or _fl not in ts['peers']):
+                        _online_k = [u for u in ts['known_uids'] if u in ts['peers']]
+                        ts['fixed_leader'] = min(_online_k or ts['known_uids'])
                         ts['leader_uid'] = ts['fixed_leader']
-                    elif len(ts['known_uids']) >= TEAM_BOTS:
-                        ts['fixed_leader'] = min(ts['known_uids'])
-                        ts['leader_uid'] = ts['fixed_leader']
-                    elif ts['leader_uid'] is None or uid_str < str(ts['leader_uid']):
+                    elif ts['leader_uid'] is None or str(ts['leader_uid']) not in ts['peers'] or uid_str < str(ts['leader_uid']):
                         ts['leader_uid'] = uid_str
                 print_success(f'[ONLINE] {uid_str} connected (Lv.{current_level} · {current_search_region})')
-                if TEAM_MODE:
+                if _use_squad:
                     team_coord_task = asyncio.create_task(_team_coordinator(my_epoch, conn_team_active))
                     member_trigger_task = asyncio.create_task(_member_match_trigger(my_epoch, conn_team_active))
                 else:
@@ -4944,7 +5214,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         raise asyncio.CancelledError()
                     if ts.get('search_stopped'):
                         raise ConnectionError('Search stopped restart')
-                    if TEAM_MODE and int(ts.get('epoch', 0)) != my_epoch:
+                    if _use_squad and int(ts.get('epoch', 0)) != my_epoch:
                         raise ConnectionError('Squad cycle restart')
                     play_matches[:] = [m for m in play_matches if not m.done()]
                     active = await _get_match_count(uid_str)
@@ -4958,16 +5228,16 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         no_response_count = 0
                         continue
                     holding_max = MAX_CONCURRENT_MATCHES > 0 and active >= MAX_CONCURRENT_MATCHES
-                    forming_team = TEAM_MODE and await _team_member_count(ts=ts) < TEAM_SIZE
-                    if TEAM_MODE and (not forming_team) and ts.get('searching') and (_search_started_at['t'] is None):
+                    forming_team = _use_squad and await _team_member_count(ts=ts) < _req_sz
+                    if _use_squad and (not forming_team) and ts.get('searching') and (_search_started_at['t'] is None):
                         _search_started_at['t'] = ts.get('search_started_at') or asyncio.get_running_loop().time()
                     if holding_max:
                         st_label = 'IN_MATCH'
-                    elif _search_started_at['t'] is not None or (TEAM_MODE and ts.get('searching') and (not forming_team)):
+                    elif _search_started_at['t'] is not None or (_use_squad and ts.get('searching') and (not forming_team)):
                         st_label = 'SEARCHING'
                     elif active > 0:
                         st_label = 'IN_MATCH'
-                    elif TEAM_MODE and forming_team:
+                    elif _use_squad and forming_team:
                         st_label = 'IN_TEAM'
                     else:
                         st_label = 'ONLINE'
@@ -4977,7 +5247,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         pass
                     now = asyncio.get_running_loop().time()
                     any_peer_holding = False
-                    if MAX_CONCURRENT_MATCHES > 0 and TEAM_MODE and (forming_team or _search_started_at['t'] is None) and (not holding_max):
+                    if MAX_CONCURRENT_MATCHES > 0 and _use_squad and (forming_team or _search_started_at['t'] is None) and (not holding_max):
                         try:
                             async with ts['lock']:
                                 _pids = list(ts['peers'].keys())
@@ -4987,19 +5257,8 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     break
                         except Exception:
                             pass
-                    waiting_peers = TEAM_MODE and len(ts['peers']) < TEAM_BOTS
-                    any_peer_live = active > 0
-                    if (not any_peer_live) and MAX_CONCURRENT_MATCHES <= 0 and TEAM_MODE:
-                        try:
-                            async with ts['lock']:
-                                _pids_lv = list(ts['peers'].keys())
-                            for _pid_lv in _pids_lv:
-                                if await _get_match_count(_pid_lv) > 0:
-                                    any_peer_live = True
-                                    break
-                        except Exception:
-                            pass
-                    if holding_max or any_peer_holding or waiting_peers or (MAX_CONCURRENT_MATCHES <= 0 and any_peer_live):
+                    waiting_peers = _use_squad and len(ts['peers']) < _req_bots
+                    if holding_max or any_peer_holding or waiting_peers or (_use_squad and ts.get('server_in_match_hold')):
                         connection_start_time = now
                         last_watchdog_check = now
                         no_response_count = 0
@@ -5011,9 +5270,9 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                     elif now - last_watchdog_check >= MATCH_WATCHDOG_CHECK:
                         last_watchdog_check = now
                         search_attempts += 1
-                        s_start = ts.get('search_started_at') if TEAM_MODE and ts.get('searching') else _search_started_at['t']
+                        s_start = ts.get('search_started_at') if _use_squad and ts.get('searching') else _search_started_at['t']
                         sd = now - s_start if s_start is not None else 0.0
-                        is_leader_now = not TEAM_MODE or ts.get('leader_uid') == uid_str
+                        is_leader_now = not _use_squad or ts.get('leader_uid') == uid_str
                         if sd >= MATCH_SEARCH_TIMEOUT and is_leader_now:
                             print_info(f'[SEARCH] Still searching {int(sd)}s / {int(MATCH_SEARCH_TIMEOUT)}s...')
                         if is_leader_now and (sd >= MATCH_SEARCH_TIMEOUT or search_attempts >= MAX_SEARCH_ATTEMPTS) or (not is_leader_now and sd >= MATCH_SEARCH_TIMEOUT + 15.0):
@@ -5021,7 +5280,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             do_refresh = False
                             should_count = True
                             async with ts['lock']:
-                                if TEAM_MODE and int(ts.get('last_timeout_epoch', -1)) == my_epoch:
+                                if _use_squad and int(ts.get('last_timeout_epoch', -1)) == my_epoch:
                                     should_count = False
                                 else:
                                     ts['last_timeout_epoch'] = my_epoch
@@ -5069,7 +5328,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             raise asyncio.CancelledError()
                         if not holding_max and (not forming_team) and (_search_started_at['t'] is not None):
                             no_response_count += 1
-                            if TEAM_MODE:
+                            if _use_squad:
                                 if no_response_count > max(30, int(TEAM_IDLE_ITERS_TEAM * 0.3)):
                                     raise ConnectionError('Team idle timeout')
                             elif no_response_count > 36:
@@ -5102,7 +5361,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         await _process_social_packet(data, current_account_data, tag='MAIN')
                         continue
                     if hex_data.startswith('1100') and pl > 40:
-                        if TEAM_MODE and (not sent_reconnect_leave) and (not ts.get('team_code')) and (not ts.get('team_creating')) and (not ts.get('invites_sent')):
+                        if _use_squad and (not sent_reconnect_leave) and (not ts.get('team_code')) and (not ts.get('team_creating')) and (not ts.get('invites_sent')):
                             try:
                                 _oid17 = current_account_data.get('account_id', uid_str) if current_account_data else uid_str
                                 if writer and (not writer.is_closing()):
@@ -5117,15 +5376,24 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                     if hex_data.startswith('05') and pl > 10:
                         await _handle_team_invite(hex_data, pl, uid_str, current_account_data, current_key, current_iv, writer, ts=ts, expected_epoch=my_epoch)
                         continue
-                    if hex_data.startswith('0300') and 10 < pl < 40:
+                    if hex_data.startswith('0300') and 5 < pl < 150:
                         try:
-                            _d03 = decode_protobuf_dict_safe(hex_data[10:])
+                            _d03 = {}
+                            for _qoff in (10, 8, 6, 12, 4, 0):
+                                if _qoff >= len(hex_data):
+                                    continue
+                                _cand03 = decode_protobuf_dict_safe(hex_data[_qoff:])
+                                if isinstance(_cand03, dict) and any(k in _cand03 for k in ('3', '4', '5')):
+                                    _d03 = _cand03
+                                    break
                             _f3 = _d03.get('3', {}).get('data') if isinstance(_d03, dict) else None
                             _f4 = _d03.get('4', {}).get('data') if isinstance(_d03, dict) else None
-                            if TEAM_MODE:
-                                if isinstance(_d03, dict) and ('4' in _d03 or '5' in _d03):
+                            _f3_ok = _f3 is not None and str(_f3).isdigit() and int(_f3) == 0
+                            if _use_squad:
+                                if isinstance(_d03, dict) and ('4' in _d03 or '5' in _d03 or _f3_ok):
                                     ts['queue_acked'] = True
                                     ts['queue_cooldown_at'] = 0.0
+                                    ts['queue_cooldown_seen'] = False
                                     _qaev = ts.get('queue_ack_event')
                                     if _qaev is not None:
                                         _qaev.set()
@@ -5134,7 +5402,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     ts['queue_cooldown_at'] = _now_qcd2
                                     ts['last_cooldown_rx_at'] = _now_qcd2
                                     ts['queue_cooldown_seen'] = True
-                            elif _f3 is not None and _f4 is None:
+                            elif _f3 is not None and not _f3_ok and _f4 is None:
                                 await asyncio.sleep(0.8)
                                 if writer and (not writer.is_closing()):
                                     await start_game_battle_royale(current_search_region, client_version, writer, current_key, current_iv)
@@ -5187,8 +5455,10 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     ts['search_refresh_cycles'] = 0
                                     ts['last_timeout_epoch'] = -1
                                     ts['queue_cooldown_at'] = 0.0
+                                    ts['last_cooldown_rx_at'] = 0.0
                                     ts['queue_cooldown_seen'] = False
-                                    ts['pk_code'] = str(match_code)
+                                    if int(ts.get('epoch', 0)) == my_epoch:
+                                        ts['pk_code'] = str(match_code)
                                 _search_started_at['t'] = None
                                 for tk in (team_coord_task, member_trigger_task):
                                     if tk and (not tk.done()):
@@ -5219,8 +5489,12 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     _ts['search_refresh_cycles'] = 0
                                     _ts['last_timeout_epoch'] = -1
                                     _ts['queue_cooldown_at'] = 0.0
+                                    _ts['last_cooldown_rx_at'] = 0.0
                                     _ts['queue_cooldown_seen'] = False
                                     _ts['server_in_match_hold'] = False
+                                    _mdev_d = _ts.get('match_done_event')
+                                    if _mdev_d is not None:
+                                        _mdev_d.set()
                                 new_match.add_done_callback(_on_match_task_done)
                                 register_match_task(uid_str, new_match)
                                 if current_account_data and current_account_data.get('auth_uid'):
@@ -5241,9 +5515,14 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     if (ts['peers'].get(uid_str) or {}).get('conn_id') == _conn_id:
                                         ts['peers'].pop(uid_str, None)
                                 await _team_member_leave(uid_str, ts=ts)
-                                await _close_writer_fast(writer)
+                                if writer:
+                                    try:
+                                        writer.close()
+                                        await asyncio.wait_for(writer.wait_closed(), timeout=0.6)
+                                    except Exception:
+                                        pass
                                 if _delay_s > 0:
-                                    print_info(f'[DELAY] {uid_str}: waiting {_delay_s:g}s before reloading token...')
+                                    print_info(f'[OFFLINE] {uid_str}: offline {_delay_s:g}s -> reload token -> next parallel match')
                                     await asyncio.sleep(_delay_s)
                                 reconnects = 0
                                 reconnect_count_total += 1
@@ -5323,7 +5602,11 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                 async with ts['lock']:
                     if (ts['peers'].get(uid_str) or {}).get('conn_id') == id(writer):
                         ts['peers'].pop(uid_str, None)
-                    if not ts.get('fixed_leader') and ts['leader_uid'] == uid_str:
+                    if len(ts['peers']) < _resolve_req_bots(ts):
+                        _pev_clr = ts.get('peers_event')
+                        if _pev_clr is not None and _pev_clr.is_set():
+                            _pev_clr.clear()
+                    if ts['leader_uid'] == uid_str:
                         ts['leader_uid'] = min(ts['peers'].keys()) if ts['peers'] else None
                         if DEBUG_TEAM_PACKETS and ts['leader_uid']:
                             print_info(f"[TEAM] new leader: {ts['leader_uid']}")
@@ -5495,7 +5778,7 @@ async def process_account_uid_pass(uid, password, region_hint=None):
         return cached
     print_info(f'[LOGIN] UID {uid}...')
     try:
-        region_hint = str(region_hint or 'BD').upper()
+        region_hint = _canonical_region(region_hint)
         lang_hint = REGION_LANG.get(region_hint, 'en')
         vc = await version_config(region_hint)
         if not vc:
@@ -5510,7 +5793,7 @@ async def process_account_uid_pass(uid, password, region_hint=None):
         if not tg:
             return None
         oid, at, pf = tg
-        dev = get_device_for_account(uid)
+        dev = get_device_for_account(uid, region=region_hint)
         lpd_gl = None
         try:
             ml_payload, gl_payload = await get_payload(at, oid, str(pf), eff_cv, lang_code=lang_hint, region=region_hint, uid_hint=uid, client_version_code=eff_cvc)
@@ -5575,7 +5858,7 @@ async def process_account_token(access_token):
         pf = d.get('platform', 4)
         if not oid:
             return None
-        dev = get_device_for_account(oid)
+        dev = get_device_for_account(oid, region='ID')
         lpd, lpd_gl = await get_payload(access_token, oid, str(pf), cv, region='ID', uid_hint=oid)
         if not lpd:
             return None
@@ -5795,7 +6078,7 @@ def load_accounts():
 
 async def main():
     global TEAM_BOTS, USER_GAME_UID, CLAN_ID, AUTO_JOIN_CLAN, GEN_NAME_PREFIX
-    print_colored('JXE BR RANK GLORY BOT')
+    print_colored('OM BR RANK GLORY BOT')
     loop = asyncio.get_running_loop()
 
     async def _ask(prompt: str) -> str:
@@ -5825,7 +6108,7 @@ async def main():
     _accs = load_accounts()
     if len(_accs) < TEAM_BOTS:
         _need = TEAM_BOTS - len(_accs)
-        _pfx = await _ask('Bot naam prefix (khali = JXE_): ')
+        _pfx = await _ask('Bot naam prefix (khali = OM_): ')
         if _pfx:
             GEN_NAME_PREFIX = _pfx if _pfx.endswith('_') else _pfx + '_'
         print_info(f'[GEN] accounts {len(_accs)}/{TEAM_BOTS} - {_need} naye {GEN_NAME_PREFIX}xxxx accounts ban rahe...')
